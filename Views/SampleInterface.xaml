@@ -152,7 +152,7 @@
 
 
             <Grid x:Name="ScreenHome" Visibility="Visible" >
-                <views:BuyTicketView />
+                <views:HomeWindow />
             </Grid>
                 <Grid x:Name="ScreenMyInfo" Visibility="Collapsed" />
             <Grid x:Name="ScreenTickets" Visibility="Collapsed" />
