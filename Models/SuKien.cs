@@ -4,7 +4,7 @@ using System.Text;
 
 namespace DoAn_IT008.Models
 {
-    class SuKien
+    public class SuKien
     {
         long _maSuKien;
         string _tenSuKien;

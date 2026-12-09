@@ -4,7 +4,7 @@ using System.Text;
 
 namespace DoAn_IT008.Models
 {
-    class LoaiVeSuKien
+    public class LoaiVeSuKien
     {
         long _maVe;
         long _maSuKien;
