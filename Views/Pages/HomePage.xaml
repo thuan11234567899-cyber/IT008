@@ -1,0 +1,260 @@
+﻿<Page x:Class="DoAn_IT008.Views.Pages.HomePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:local="clr-namespace:DoAn_IT008.Views.Pages"
+      mc:Ignorable="d"
+      d:DesignWidth="1015" d:DesignHeight="720"
+      Title="Trang chủ - Quản lý bán vé sự kiện"
+      Background="#F0F4F8">
+
+	<!-- Vùng nội dung chính (đã bỏ Grid 2 cột và Grid.Column="1") -->
+	<Grid Margin="28,24,20,20">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto"/>
+			<!-- Hàng 0: Header & Bộ lọc -->
+			<RowDefinition Height="*"/>
+			<!-- Hàng 1: Danh sách thẻ sự kiện -->
+			<RowDefinition Height="Auto"/>
+			<!-- Hàng 2: Thanh phân trang -->
+		</Grid.RowDefinitions>
+
+		<!-- HÀNG 0: HEADER & BỘ LỌC -->
+		<StackPanel Grid.Row="0" Margin="0,0,8,20">
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+
+				<StackPanel Grid.Column="0">
+					<TextBlock Text="Sự kiện nổi bật" FontSize="26" FontWeight="Bold" Foreground="#0F172A"/>
+					<TextBlock Text="Khám phá những sự kiện hấp dẫn nhất" FontSize="14" Foreground="#64748B" Margin="0,4,0,0"/>
+				</StackPanel>
+
+				<!-- Ô tìm kiếm -->
+				<Border Grid.Column="1" Width="320" Height="40" Background="White"
+                        BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10"
+                        VerticalAlignment="Center" Padding="12,0">
+					<Border.Effect>
+						<DropShadowEffect Color="#64748B" BlurRadius="10" ShadowDepth="2" Opacity="0.05"/>
+					</Border.Effect>
+					<Grid>
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="Auto"/>
+							<ColumnDefinition Width="*"/>
+							<ColumnDefinition Width="Auto"/>
+						</Grid.ColumnDefinitions>
+
+						<!-- Icon kính lúp -->
+						<TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets"
+                                   FontSize="14" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+						<!-- Ô nhập liệu + Placeholder -->
+						<Grid Grid.Column="1" VerticalAlignment="Center">
+							<!-- Chữ gợi ý (tự ẩn khi TxtSearch có chữ) -->
+							<TextBlock Text="Tìm kiếm tên sự kiện, địa điểm..."
+                                       Foreground="#94A3B8" FontSize="13"
+                                       VerticalAlignment="Center" IsHitTestVisible="False">
+								<TextBlock.Style>
+									<Style TargetType="TextBlock">
+										<Setter Property="Visibility" Value="Collapsed"/>
+										<Style.Triggers>
+											<DataTrigger Binding="{Binding Text, ElementName=TxtSearch}" Value="">
+												<Setter Property="Visibility" Value="Visible"/>
+											</DataTrigger>
+										</Style.Triggers>
+									</Style>
+								</TextBlock.Style>
+							</TextBlock>
+
+							<!-- TextBox nhập thật -->
+							<TextBox x:Name="TxtSearch"
+                                     Foreground="#0F172A" CaretBrush="#00B982" FontSize="13.5"
+                                     BorderThickness="0" Background="Transparent"
+                                     VerticalContentAlignment="Center" Padding="0"/>
+						</Grid>
+
+						<!-- Nút xóa nhanh (tự ẩn khi ô trống) -->
+						<Button x:Name="BtnClearSearch" Grid.Column="2" Content="&#xE711;"
+                                FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#94A3B8"
+                                Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                Margin="6,0,0,0">
+							<Button.Style>
+								<Style TargetType="Button">
+									<Setter Property="Visibility" Value="Visible"/>
+									<Style.Triggers>
+										<DataTrigger Binding="{Binding Text, ElementName=TxtSearch}" Value="">
+											<Setter Property="Visibility" Value="Collapsed"/>
+										</DataTrigger>
+									</Style.Triggers>
+								</Style>
+							</Button.Style>
+						</Button>
+					</Grid>
+				</Border>
+			</Grid>
+
+			<!-- Dãy nút lọc dạng Pill -->
+			<StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+				<Button x:Name="BtnFilterAll" Content="Tất cả" Style="{StaticResource FilterButtonActive}"/>
+				<Button x:Name="BtnFilterMusic" Content="Âm nhạc" Style="{StaticResource FilterButton}"/>
+				<Button x:Name="BtnFilterExhibition" Content="Triển lãm" Style="{StaticResource FilterButton}"/>
+				<Button x:Name="BtnFilterSeminar" Content="Hội thảo" Style="{StaticResource FilterButton}"/>
+			</StackPanel>
+		</StackPanel>
+
+		<!-- HÀNG 1: DANH SÁCH THẺ SỰ KIỆN -->
+		<ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="2">
+			<WrapPanel Orientation="Horizontal">
+
+				<!-- THẺ 1 -->
+				<Border Style="{StaticResource EventCard}">
+					<StackPanel>
+						<Border Height="160" Margin="10,10,10,0" CornerRadius="10" Background="#E2E8F0">
+							<Grid>
+								<Border Background="#F2FFFFFF" CornerRadius="12"
+                                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                                        Margin="10" Padding="10,4">
+									<TextBlock Text="🔥 Còn 200 vé" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A"/>
+								</Border>
+							</Grid>
+						</Border>
+
+						<StackPanel Margin="14,12,14,14">
+							<TextBlock Text="Đêm nhạc mùa đông" FontSize="16" FontWeight="Bold" Foreground="#0F172A"
+                                       TextTrimming="CharacterEllipsis" Margin="0,0,0,8"/>
+
+							<StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+								<TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                           Foreground="#00B982" VerticalAlignment="Center" Margin="0,0,6,0"/>
+								<TextBlock Text="20/12/2026 • 19:30" FontSize="12" Foreground="#64748B"/>
+							</StackPanel>
+
+							<StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+								<TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                           Foreground="#00B982" VerticalAlignment="Center" Margin="0,0,6,0"/>
+								<TextBlock Text="Nhà hát Hòa Bình" FontSize="12" Foreground="#64748B" TextTrimming="CharacterEllipsis"/>
+							</StackPanel>
+
+							<Border Height="1" Background="#F1F5F9" Margin="0,0,0,12"/>
+
+							<Grid>
+								<Button Content="Xem chi tiết" Style="{StaticResource CardActionButton}" HorizontalAlignment="Left"/>
+								<TextBlock Text="500.000 đ" FontSize="15" FontWeight="Bold" Foreground="#EA580C"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+							</Grid>
+						</StackPanel>
+					</StackPanel>
+				</Border>
+
+				<!-- THẺ 2 -->
+				<Border Style="{StaticResource EventCard}">
+					<StackPanel>
+						<Border Height="160" Margin="10,10,10,0" CornerRadius="10" Background="#E2E8F0">
+							<Grid>
+								<Border Background="#F2FFFFFF" CornerRadius="12"
+                                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                                        Margin="10" Padding="10,4">
+									<TextBlock Text="🔥 Còn 500 vé" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A"/>
+								</Border>
+							</Grid>
+						</Border>
+
+						<StackPanel Margin="14,12,14,14">
+							<TextBlock Text="Triển lãm công nghệ" FontSize="16" FontWeight="Bold" Foreground="#0F172A"
+                                       TextTrimming="CharacterEllipsis" Margin="0,0,0,8"/>
+
+							<StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+								<TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                           Foreground="#00B982" VerticalAlignment="Center" Margin="0,0,6,0"/>
+								<TextBlock Text="28/12/2026 • 09:00" FontSize="12" Foreground="#64748B"/>
+							</StackPanel>
+
+							<StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+								<TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                           Foreground="#00B982" VerticalAlignment="Center" Margin="0,0,6,0"/>
+								<TextBlock Text="Trung tâm Triển lãm" FontSize="12" Foreground="#64748B" TextTrimming="CharacterEllipsis"/>
+							</StackPanel>
+
+							<Border Height="1" Background="#F1F5F9" Margin="0,0,0,12"/>
+
+							<Grid>
+								<Button Content="Xem chi tiết" Style="{StaticResource CardActionButton}" HorizontalAlignment="Left"/>
+								<TextBlock Text="150.000 đ" FontSize="15" FontWeight="Bold" Foreground="#EA580C"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+							</Grid>
+						</StackPanel>
+					</StackPanel>
+				</Border>
+
+				<!-- THẺ 3 -->
+				<Border Style="{StaticResource EventCard}">
+					<StackPanel>
+						<Border Height="160" Margin="10,10,10,0" CornerRadius="10" Background="#E2E8F0">
+							<Grid>
+								<Border Background="#F2FFFFFF" CornerRadius="12"
+                                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                                        Margin="10" Padding="10,4">
+									<TextBlock Text="🔥 Còn 120 chỗ" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A"/>
+								</Border>
+							</Grid>
+						</Border>
+
+						<StackPanel Margin="14,12,14,14">
+							<TextBlock Text="Hội thảo khởi nghiệp" FontSize="16" FontWeight="Bold" Foreground="#0F172A"
+                                       TextTrimming="CharacterEllipsis" Margin="0,0,0,8"/>
+
+							<StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+								<TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                           Foreground="#00B982" VerticalAlignment="Center" Margin="0,0,6,0"/>
+								<TextBlock Text="05/01/2027 • 14:00" FontSize="12" Foreground="#64748B"/>
+							</StackPanel>
+
+							<StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+								<TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                           Foreground="#00B982" VerticalAlignment="Center" Margin="0,0,6,0"/>
+								<TextBlock Text="Đại học Quốc gia" FontSize="12" Foreground="#64748B" TextTrimming="CharacterEllipsis"/>
+							</StackPanel>
+
+							<Border Height="1" Background="#F1F5F9" Margin="0,0,0,12"/>
+
+							<Grid>
+								<Button Content="Xem chi tiết" Style="{StaticResource CardActionButton}" HorizontalAlignment="Left"/>
+								<TextBlock Text="Miễn phí" FontSize="15" FontWeight="Bold" Foreground="#00B982"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+							</Grid>
+						</StackPanel>
+					</StackPanel>
+				</Border>
+			</WrapPanel>
+		</ScrollViewer>
+
+		<!-- HÀNG 2: THANH PHÂN TRANG -->
+		<Grid Grid.Row="2" Margin="0,12,8,0">
+			<!-- Thông tin bên trái -->
+			<TextBlock x:Name="TxtPageInfo"
+                       Text="Hiển thị 1 - 6 trên tổng số 18 sự kiện"
+                       FontSize="13" Foreground="#64748B"
+                       VerticalAlignment="Center" HorizontalAlignment="Left"/>
+
+			<!-- Cụm nút chuyển trang bên phải -->
+			<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+				<Button x:Name="BtnPrevPage" Style="{StaticResource PageButton}" IsEnabled="False">
+					<TextBlock Text="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
+				</Button>
+
+				<Button x:Name="BtnPage1" Content="1" Style="{StaticResource PageButtonActive}"/>
+				<Button x:Name="BtnPage2" Content="2" Style="{StaticResource PageButton}"/>
+				<Button x:Name="BtnPage3" Content="3" Style="{StaticResource PageButton}"/>
+
+				<TextBlock Text="..." FontSize="13" FontWeight="Bold" Foreground="#94A3B8"
+                           VerticalAlignment="Center" Margin="6,0"/>
+				<Button x:Name="BtnNextPage" Style="{StaticResource PageButton}" ToolTip="Trang sau">
+					<TextBlock Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="11"/>
+				</Button>
+			</StackPanel>
+		</Grid>
+	</Grid>
+</Page>

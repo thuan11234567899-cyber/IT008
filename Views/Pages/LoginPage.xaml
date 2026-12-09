@@ -1,0 +1,97 @@
+﻿<Page x:Class="DoAn_IT008.Views.Pages.LoginPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      mc:Ignorable="d"
+      d:DesignWidth="1250" d:DesignHeight="720"
+      Title="Đăng nhập - Quản lý bán vé sự kiện"
+      Background="#F1F5F9"
+      FontFamily="Segoe UI">
+
+	<Grid Margin="24">
+		<Border Background="White"
+                CornerRadius="20"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1"
+                MaxWidth="440"
+                VerticalAlignment="Center"
+                Padding="36,34">
+			<Border.Effect>
+				<DropShadowEffect Color="#64748B" BlurRadius="24" ShadowDepth="6" Opacity="0.10" />
+			</Border.Effect>
+
+			<StackPanel>
+				<!-- Logo EventTicket -->
+				<StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+					<Border Width="40" Height="40" Background="#00B982" CornerRadius="11">
+						<TextBlock Text="&#xE8D2;"
+                                   FontFamily="Segoe MDL2 Assets"
+                                   FontSize="18"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+					</Border>
+					<StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+						<TextBlock Text="EventTicket" Foreground="#004B38" FontSize="17" FontWeight="Bold" />
+						<TextBlock Text="Hệ thống bán vé" Foreground="#64748B" FontSize="12" />
+					</StackPanel>
+				</StackPanel>
+
+				<!-- Tiêu đề -->
+				<TextBlock Text="Đăng nhập"
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Foreground="#0F172A" />
+				<TextBlock Text="Chào mừng trở lại! Vui lòng nhập thông tin tài khoản"
+                           FontSize="13.5"
+                           Foreground="#64748B"
+                           Margin="0,5,0,24" />
+
+				<!-- Tên đăng nhập -->
+				<TextBlock Text="Tên đăng nhập hoặc Email"
+                           FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
+				<TextBox x:Name="TxtUsername"
+                         Style="{StaticResource AuthTextBox}"
+                         Margin="0,0,0,16" />
+
+				<!-- Mật khẩu -->
+				<TextBlock Text="Mật khẩu"
+                           FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
+				<PasswordBox x:Name="PwdPassword"
+                             Style="{StaticResource AuthPasswordBox}"
+                             Margin="0,0,0,14" />
+
+				<!-- Ghi nhớ & Quên mật khẩu -->
+				<Grid Margin="0,0,0,22">
+					<CheckBox Content="Ghi nhớ đăng nhập"
+                              Foreground="#475569"
+                              FontSize="13"
+                              VerticalAlignment="Center" />
+					<TextBlock Text="Quên mật khẩu?"
+                               Foreground="#008F64"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Right"
+                               Cursor="Hand" />
+				</Grid>
+
+				<!-- Nút Đăng nhập -->
+				<Button Content="Đăng nhập"
+                        Style="{StaticResource PrimaryAuthButton}"
+                        Click="BtnLogin_Click" />
+
+				<!-- Chuyển sang Đăng ký -->
+				<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+					<TextBlock Text="Chưa có tài khoản? " Foreground="#64748B" FontSize="13.5" />
+					<TextBlock Text="Đăng ký ngay"
+                               Foreground="#008F64"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Cursor="Hand"
+                               MouseLeftButtonDown="TxtRegister_Click" />
+				</StackPanel>
+			</StackPanel>
+		</Border>
+	</Grid>
+</Page>

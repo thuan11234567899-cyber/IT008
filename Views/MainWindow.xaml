@@ -1,0 +1,26 @@
+﻿<Window x:Class="DoAn_IT008.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:components="clr-namespace:DoAn_IT008.Views.Components"
+        Title="EventTicket - Quản lý bán vé sự kiện"
+        Width="1250" Height="720"
+        MinWidth="950" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="#F0F4F8">
+	<Grid>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="Auto" />
+			<ColumnDefinition Width="*" />
+		</Grid.ColumnDefinitions>
+
+		<!-- Sidebar -->
+		<components:SidebarControl x:Name="MainSidebar"
+                                   Grid.Column="0"
+                                   NavigationRequested="MainSidebar_NavigationRequested" />
+
+		<!-- Vùng nội dung động bên phải -->
+		<Frame x:Name="MainFrame"
+               Grid.Column="1"
+               NavigationUIVisibility="Hidden" />
+	</Grid>
+</Window>
