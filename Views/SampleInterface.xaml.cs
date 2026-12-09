@@ -14,47 +14,47 @@ namespace DoAn_IT008.Views
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    public partial class MainWindow : Window
+    public partial class SampleInterface : Window
     {
-        public MainWindow()
+        public SampleInterface()
         {
             InitializeComponent();
         }
-		private void Nav_Click(object sender, RoutedEventArgs e)
-		{
-			if (sender is Button btn && btn.Tag is string screen)
-			{
-				ShowScreen(screen);
-			}
-		}
+        private void Nav_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is string screen)
+            {
+                ShowScreen(screen);
+            }
+        }
 
-		private void ShowScreen(string screen)
-		{
-			var screens = new Dictionary<string, Grid>
-			{
-				["Home"] = ScreenHome,
-				["MyInfo"] = ScreenMyInfo,
-				["Tickets"] = ScreenTickets,
-				["AdminUsers"] = ScreenAdminUsers,
-				["AdminEvents"] = ScreenAdminEvents
-			};
+        private void ShowScreen(string screen)
+        {
+            var screens = new Dictionary<string, Grid>
+            {
+                ["Home"] = ScreenHome,
+                ["MyInfo"] = ScreenMyInfo,
+                ["Tickets"] = ScreenTickets,
+                ["AdminUsers"] = ScreenAdminUsers,
+                ["AdminEvents"] = ScreenAdminEvents
+            };
 
-			foreach (var item in screens.Values)
-			{
-				item.Visibility = Visibility.Collapsed;
-			}
+            foreach (var item in screens.Values)
+            {
+                item.Visibility = Visibility.Collapsed;
+            }
 
-			if (screens.TryGetValue(screen, out var target))
-			{
-				target.Visibility = Visibility.Visible;
-			}
+            if (screens.TryGetValue(screen, out var target))
+            {
+                target.Visibility = Visibility.Visible;
+            }
 
-			var activeBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00B982"));
-			BtnNavHome.Background = screen == "Home" ? activeBrush : Brushes.Transparent;
-			BtnNavMyInfo.Background = screen == "MyInfo" ? activeBrush : Brushes.Transparent;
-			BtnNavTickets.Background = screen == "Tickets" ? activeBrush : Brushes.Transparent;
-			BtnNavAdminUsers.Background = screen == "AdminUsers" ? activeBrush : Brushes.Transparent;
-			BtnNavAdminEvents.Background = screen == "AdminEvents" ? activeBrush : Brushes.Transparent;
-		}
-	}
+            var activeBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00B982"));
+            BtnNavHome.Background = screen == "Home" ? activeBrush : Brushes.Transparent;
+            BtnNavMyInfo.Background = screen == "MyInfo" ? activeBrush : Brushes.Transparent;
+            BtnNavTickets.Background = screen == "Tickets" ? activeBrush : Brushes.Transparent;
+            BtnNavAdminUsers.Background = screen == "AdminUsers" ? activeBrush : Brushes.Transparent;
+            BtnNavAdminEvents.Background = screen == "AdminEvents" ? activeBrush : Brushes.Transparent;
+        }
+    }
 }

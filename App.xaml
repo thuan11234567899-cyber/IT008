@@ -3,11 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:DoAn_IT008"
              StartupUri="Views/HomeWindow.xaml">
-    <Application.Resources>
+  <Application.Resources>
 		<ResourceDictionary>
 			<ResourceDictionary.MergedDictionaries>
 				<ResourceDictionary Source="Resources/Sidebar.xaml"/>
 				<ResourceDictionary Source="Resources/HomeWindowStyles.xaml"/>
+				<ResourceDictionary Source="Resources/AuthStyles.xaml"/>
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Application.Resources>

@@ -1,0 +1,111 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<LinearGradientBrush x:Key="BrandGradientBrush" StartPoint="0,0" EndPoint="0.2,1">
+		<GradientStop Color="#004B38" Offset="0" />
+		<GradientStop Color="#006347" Offset="1" />
+	</LinearGradientBrush>
+
+	<!-- Style ô nhập liệu TextBox -->
+	<Style x:Key="AuthTextBox" TargetType="TextBox">
+		<Setter Property="Height" Value="42" />
+		<Setter Property="Padding" Value="12,0" />
+		<Setter Property="FontSize" Value="13.5" />
+		<Setter Property="Foreground" Value="#0F172A" />
+		<Setter Property="Background" Value="#F8FAFC" />
+		<Setter Property="BorderBrush" Value="#E2E8F0" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="TextBox">
+					<Border x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10">
+						<ScrollViewer x:Name="PART_ContentHost"
+                                      Margin="{TemplateBinding Padding}"
+                                      VerticalAlignment="Center" />
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="border" Property="BorderBrush" Value="#94A3B8" />
+						</Trigger>
+						<Trigger Property="IsFocused" Value="True">
+							<Setter TargetName="border" Property="Background" Value="White" />
+							<Setter TargetName="border" Property="BorderBrush" Value="#00B982" />
+							<Setter TargetName="border" Property="BorderThickness" Value="1.5" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!-- Style ô nhập mật khẩu PasswordBox -->
+	<Style x:Key="AuthPasswordBox" TargetType="PasswordBox">
+		<Setter Property="Height" Value="42" />
+		<Setter Property="Padding" Value="12,0" />
+		<Setter Property="FontSize" Value="13.5" />
+		<Setter Property="Foreground" Value="#0F172A" />
+		<Setter Property="Background" Value="#F8FAFC" />
+		<Setter Property="BorderBrush" Value="#E2E8F0" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="PasswordBox">
+					<Border x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10">
+						<ScrollViewer x:Name="PART_ContentHost"
+                                      Margin="{TemplateBinding Padding}"
+                                      VerticalAlignment="Center" />
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="border" Property="BorderBrush" Value="#94A3B8" />
+						</Trigger>
+						<Trigger Property="IsFocused" Value="True">
+							<Setter TargetName="border" Property="Background" Value="White" />
+							<Setter TargetName="border" Property="BorderBrush" Value="#00B982" />
+							<Setter TargetName="border" Property="BorderThickness" Value="1.5" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!-- Style nút hành động chính -->
+	<Style x:Key="PrimaryAuthButton" TargetType="Button">
+		<Setter Property="Height" Value="44" />
+		<Setter Property="Background" Value="#00B982" />
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="10">
+						<Border.Effect>
+							<DropShadowEffect Color="#00A873" BlurRadius="12" ShadowDepth="3" Opacity="0.25" />
+						</Border.Effect>
+						<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="border" Property="Background" Value="#00A372" />
+						</Trigger>
+						<Trigger Property="IsPressed" Value="True">
+							<Setter TargetName="border" Property="Background" Value="#008F64" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+</ResourceDictionary>
