@@ -58,18 +58,18 @@
 
 					<StackPanel Grid.Column="0">
 						<TextBlock Text="Họ và tên" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
-						<TextBox x:Name="TxtFullName" Style="{StaticResource AuthTextBox}" />
+						<TextBox x:Name="TxtFullName" Style="{StaticResource AuthTextBox}" KeyDown="Input_KeyDown" />
 					</StackPanel>
 
 					<StackPanel Grid.Column="2">
 						<TextBlock Text="Tên đăng nhập" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
-						<TextBox x:Name="TxtUsername" Style="{StaticResource AuthTextBox}" />
+						<TextBox x:Name="TxtUsername" Style="{StaticResource AuthTextBox}" KeyDown="Input_KeyDown" />
 					</StackPanel>
 				</Grid>
 
 				<!-- Email -->
 				<TextBlock Text="Email" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
-				<TextBox x:Name="TxtEmail" Style="{StaticResource AuthTextBox}" Margin="0,0,0,14" />
+				<TextBox x:Name="TxtEmail" Style="{StaticResource AuthTextBox}" KeyDown="Input_KeyDown" Margin="0,0,0,14" />
 
 				<!-- Mật khẩu & Nhập lại -->
 				<Grid Margin="0,0,0,16">
@@ -81,20 +81,29 @@
 
 					<StackPanel Grid.Column="0">
 						<TextBlock Text="Mật khẩu" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
-						<PasswordBox x:Name="PwdPassword" Style="{StaticResource AuthPasswordBox}" />
+						<PasswordBox x:Name="PwdPassword" Style="{StaticResource AuthPasswordBox}" KeyDown="Input_KeyDown" />
 					</StackPanel>
 
 					<StackPanel Grid.Column="2">
 						<TextBlock Text="Nhập lại mật khẩu" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
-						<PasswordBox x:Name="PwdConfirm" Style="{StaticResource AuthPasswordBox}" />
+						<PasswordBox x:Name="PwdConfirm" Style="{StaticResource AuthPasswordBox}" KeyDown="Input_KeyDown" />
 					</StackPanel>
 				</Grid>
 
 				<!-- Điều khoản -->
-				<CheckBox Content="Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật"
+				<CheckBox x:Name="ChkAgreeTerms"
+                          Content="Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật"
                           Foreground="#475569"
                           FontSize="12.5"
-                          Margin="0,0,0,20" />
+                          Margin="0,0,0,16" />
+
+				<!-- Thông báo lỗi -->
+				<TextBlock x:Name="TxtError"
+                           Foreground="#DC2626"
+                           FontSize="13"
+                           TextWrapping="Wrap"
+                           Visibility="Collapsed"
+                           Margin="0,0,0,14" />
 
 				<!-- Nút Đăng ký -->
 				<Button Content="Đăng ký tài khoản"
