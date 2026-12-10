@@ -10,7 +10,8 @@
                 <ResourceDictionary Source="Styles/AuthStyles.xaml" />
                 <ResourceDictionary Source="Styles/HomeWindowStyles.xaml" />
                 <ResourceDictionary Source="Styles/Sidebar.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
+				<ResourceDictionary Source="Styles/UserManagementStyles.xaml"/>
+			</ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
