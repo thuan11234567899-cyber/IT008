@@ -53,6 +53,7 @@
                            FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
 				<TextBox x:Name="TxtUsername"
                          Style="{StaticResource AuthTextBox}"
+                         KeyDown="Input_KeyDown"
                          Margin="0,0,0,16" />
 
 				<!-- Mật khẩu -->
@@ -60,11 +61,13 @@
                            FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
 				<PasswordBox x:Name="PwdPassword"
                              Style="{StaticResource AuthPasswordBox}"
+                             KeyDown="Input_KeyDown"
                              Margin="0,0,0,14" />
 
 				<!-- Ghi nhớ & Quên mật khẩu -->
-				<Grid Margin="0,0,0,22">
-					<CheckBox Content="Ghi nhớ đăng nhập"
+				<Grid Margin="0,0,0,16">
+					<CheckBox x:Name="ChkRememberMe"
+                              Content="Ghi nhớ đăng nhập"
                               Foreground="#475569"
                               FontSize="13"
                               VerticalAlignment="Center" />
@@ -73,8 +76,17 @@
                                FontSize="13"
                                FontWeight="SemiBold"
                                HorizontalAlignment="Right"
-                               Cursor="Hand" />
+                               Cursor="Hand"
+                               MouseLeftButtonDown="TxtForgotPassword_Click" />
 				</Grid>
+
+				<!-- Thông báo lỗi -->
+				<TextBlock x:Name="TxtError"
+                           Foreground="#DC2626"
+                           FontSize="13"
+                           TextWrapping="Wrap"
+                           Visibility="Collapsed"
+                           Margin="0,0,0,14" />
 
 				<!-- Nút Đăng nhập -->
 				<Button Content="Đăng nhập"

@@ -1,12 +1,13 @@
 ﻿using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using DoAn_IT008.Models;
 
 namespace DoAn_IT008.Views.Components
 {
 	public partial class SidebarControl : UserControl
 	{
-		// Sự kiện báo ra ngoài khi người dùng bấm một mục menu
 		public event EventHandler<string>? NavigationRequested;
 
 		public SidebarControl()
@@ -22,37 +23,82 @@ namespace DoAn_IT008.Views.Components
 				{
 					SetActiveMenu(routeTag);
 				}
+
 				NavigationRequested?.Invoke(this, routeTag);
 			}
 		}
 
-		// Tự động cập nhật Style Active cho nút tương ứng với Tag
 		public void SetActiveMenu(string routeTag)
 		{
-			var navButtons = new[]
-			{
-				BtnNavHome,
-				BtnNavMyInfo,
-				BtnNavTickets,
-				BtnNavAdminUsers,
-				BtnNavAdminEvents
-			};
-
 			var normalStyle = (Style)FindResource("NavButton");
 			var activeStyle = (Style)FindResource("NavButtonActive");
 
-			foreach (var btn in navButtons)
+			BtnNavHome.Style = normalStyle;
+			BtnNavMyInfo.Style = normalStyle;
+			BtnNavTickets.Style = normalStyle;
+			BtnNavAdminUsers.Style = normalStyle;
+			BtnNavAdminEvents.Style = normalStyle;
+
+			switch (routeTag)
 			{
-				btn.Style = (btn.Tag?.ToString() == routeTag) ? activeStyle : normalStyle;
+				case "Home":
+					BtnNavHome.Style = activeStyle;
+					break;
+				case "UserInfo":
+					BtnNavMyInfo.Style = activeStyle;
+					break;
+				case "UserTickets":
+					BtnNavTickets.Style = activeStyle;
+					break;
+				case "UserManagement":
+					BtnNavAdminUsers.Style = activeStyle;
+					break;
+				case "EventManagement":
+					BtnNavAdminEvents.Style = activeStyle;
+					break;
 			}
 		}
 
-		// Hàm tiện ích cập nhật thông tin user và ẩn/hiện cụm Quản trị hệ thống
-		public void SetUserContext(string displayName, string initials, bool isAdmin)
+		public void UpdateUserInfo()
 		{
-			TxtUserName.Text = displayName;
-			TxtAvatarInitials.Text = initials;
-			AdminSection.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+			var user = AuthService.CurrentUser;
+
+			if (user != null)
+			{
+				string displayName = string.IsNullOrWhiteSpace(user.FullName)
+					? user.Username
+					: user.FullName;
+
+				TxtUserName.Text = displayName;
+				TxtAvatarInitials.Text = GetInitials(displayName);
+
+				bool isAdmin = user.Role == "Admin";
+				AdminSection.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+			}
+			else
+			{
+				TxtUserName.Text = "Khách";
+				TxtAvatarInitials.Text = "KH";
+				AdminSection.Visibility = Visibility.Collapsed;
+			}
+		}
+
+		private static string GetInitials(string name)
+		{
+			var words = name.Trim()
+				.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+			if (words.Length >= 2)
+			{
+				return $"{char.ToUpper(words.First()[0])}{char.ToUpper(words.Last()[0])}";
+			}
+
+			if (words.Length == 1 && words[0].Length >= 2)
+			{
+				return words[0][..2].ToUpper();
+			}
+
+			return name.Length > 0 ? char.ToUpper(name[0]).ToString() : "U";
 		}
 	}
 }

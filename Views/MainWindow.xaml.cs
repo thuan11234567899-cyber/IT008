@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using DoAn_IT008.Models;
 using DoAn_IT008.Views.Pages;
 
 namespace DoAn_IT008.Views
@@ -11,10 +12,18 @@ namespace DoAn_IT008.Views
 
 			MainFrame.Navigated += (s, e) =>
 			{
+				bool isAuthPage = e.Content is INoSidebarPage;
+
 				// Ẩn Sidebar nếu Page có gắn INoSidebarPage (LoginPage, RegisterPage...)
-				MainSidebar.Visibility = (e.Content is INoSidebarPage)
+				MainSidebar.Visibility = isAuthPage
 					? Visibility.Collapsed
 					: Visibility.Visible;
+
+				// Cập nhật tên người dùng & ẩn/hiện menu Admin mỗi khi hiện Sidebar
+				if (!isAuthPage)
+				{
+					MainSidebar.UpdateUserInfo();
+				}
 
 				// Đồng bộ lại trạng thái Active trên Sidebar khi vào Trang chủ
 				if (e.Content is HomePage)
@@ -29,7 +38,18 @@ namespace DoAn_IT008.Views
 
 		private void MainSidebar_NavigationRequested(object? sender, string routeTag)
 		{
-			// Xử lý điều hướng dựa trên routeTag từ SidebarControl
+			// Chặn điều hướng vào các trang quản trị nếu không phải Admin
+			bool isAdminRoute = routeTag is "UserManagement" or "EventManagement";
+			if (isAdminRoute && AuthService.CurrentUser?.Role != "Admin")
+			{
+				MessageBox.Show(
+					"Bạn không có quyền truy cập chức năng quản trị.",
+					"Từ chối truy cập",
+					MessageBoxButton.OK,
+					MessageBoxImage.Warning);
+				return;
+			}
+
 			switch (routeTag)
 			{
 				case "Home":
@@ -42,7 +62,13 @@ namespace DoAn_IT008.Views
 					MainFrame.Navigate(new RegisterPage());
 					break;
 				case "Logout":
+					AuthService.Logout();
 					MainFrame.Navigate(new LoginPage());
+
+					while (MainFrame.CanGoBack)
+					{
+						MainFrame.RemoveBackEntry();
+					}
 					break;
 			}
 		}
