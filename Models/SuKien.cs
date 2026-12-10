@@ -12,6 +12,7 @@ namespace DoAn_IT008.Models
         string _diaDiemToChuc;
         DateTime _thoiGianBatDau;
         DateTime _thoiGianKetThuc;
+        
 
         public long MaSuKien { get => _maSuKien; set => _maSuKien = value; }
         public string TenSuKien { get => _tenSuKien; set => _tenSuKien = value; }
@@ -19,5 +20,7 @@ namespace DoAn_IT008.Models
         public string DiaDiemToChuc { get => _diaDiemToChuc; set => _diaDiemToChuc = value; }
         public DateTime ThoiGianBatDau { get => _thoiGianBatDau; set => _thoiGianBatDau = value; }
         public DateTime ThoiGianKetThuc { get => _thoiGianKetThuc; set => _thoiGianKetThuc = value; }
+        public bool IsEnded => ThoiGianKetThuc < DateTime.Now;
+        public string TrangThaiText => IsEnded ? "Đã kết thúc" : "Sắp diễn ra";
     }
 }
