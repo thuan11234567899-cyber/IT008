@@ -9,6 +9,9 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Styles/AppStyles.xaml" />
+                <ResourceDictionary Source="Styles/AuthStyles.xaml" />
+                <ResourceDictionary Source="Styles/HomeWindowStyles.xaml" />
+                <ResourceDictionary Source="Styles/Sidebar.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
