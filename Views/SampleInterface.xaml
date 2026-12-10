@@ -152,10 +152,11 @@
 
 
             <Grid x:Name="ScreenHome" Visibility="Visible" >
-                <views:HomeWindow />
             </Grid>
-                <Grid x:Name="ScreenMyInfo" Visibility="Collapsed" />
-            <Grid x:Name="ScreenTickets" Visibility="Collapsed" />
+            <Grid x:Name="ScreenMyInfo" Visibility="Collapsed">
+            </Grid>
+            <Grid x:Name="ScreenTickets" Visibility="Collapsed">
+            </Grid>
             <Grid x:Name="ScreenAdminUsers" Visibility="Collapsed" />
             <Grid x:Name="ScreenAdminEvents"  Visibility="Collapsed" />
 
