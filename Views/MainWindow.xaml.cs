@@ -70,6 +70,18 @@ namespace DoAn_IT008.Views
 						MainFrame.RemoveBackEntry();
 					}
 					break;
+				case "UserInfo":
+					MainFrame.Navigate(new MyInfoPage());
+					break;
+				case "UserTickets":
+					MainFrame.Navigate(new MyTicketPage());
+					break;
+				case "UserManagement":
+					MainFrame.Navigate(new UserManagementPage());
+					break;
+				case "EventManagement":
+					MainFrame.Navigate(new EventManagementPage());
+					break;
 			}
 		}
 	}
