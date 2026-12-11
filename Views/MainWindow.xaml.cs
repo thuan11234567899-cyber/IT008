@@ -33,7 +33,7 @@ namespace DoAn_IT008.Views
 			};
 
 			// Khởi động vào màn hình Đăng nhập (không có Sidebar)
-			MainFrame.Navigate(new LoginPage());
+			MainFrame.Navigate(new HomePage());
 		}
 
 		private void MainSidebar_NavigationRequested(object? sender, string routeTag)
@@ -81,6 +81,18 @@ namespace DoAn_IT008.Views
 					break;
 				case "EventManagement":
 					MainFrame.Navigate(new EventManagementPage());
+					break;
+				case "EventDetail":
+					MainFrame.Navigate(new EventDetailPage());
+					break;
+				case "BuyTicket":
+					MainFrame.Navigate(new BuyTicketPage());
+					break;
+				case "AddEditEvent":
+					MainFrame.Navigate(new AddEditEventPage());
+					break;
+				case "EventTicketManagement":
+					MainFrame.Navigate(new EventTicketManagementPage());
 					break;
 			}
 		}

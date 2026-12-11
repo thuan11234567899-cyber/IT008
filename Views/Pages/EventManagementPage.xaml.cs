@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DoAn_IT008.ViewModels;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows;
@@ -21,6 +22,7 @@ namespace DoAn_IT008.Views.Pages
 		public EventManagementPage()
 		{
 			InitializeComponent();
+			DataContext = new AdminEventsViewModel();
 		}
 	}
 }
