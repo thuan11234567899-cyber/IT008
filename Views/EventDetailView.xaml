@@ -1,0 +1,331 @@
+﻿<UserControl x:Class="DoAn_IT008.Views.EventDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F0F4F8">
+    <!-- KHAI BÁO STYLE DÙNG CHUNG TRONG MÀN HÌNH NÀY -->
+    <UserControl.Resources>
+        <!-- 1. Style cho các thẻ Card trắng -->
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="BorderBrush" Value="#E5ECF3" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#64748B" BlurRadius="14" ShadowDepth="4" Opacity="0.08" />
+                </Setter.Value>
+            </Setter>
+         
+            
+        </Style>
+
+        <!-- 2. Style nút viền bo góc (Quay lại / Quản lý vé) -->
+        <Style x:Key="OutlineButton" TargetType="Button">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="#004B38" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <!-- Đổi màu khi rê chuột -->
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#ECFDF5" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#00B982" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <!-- 3. Style nút chính màu xanh (Mua vé ngay) -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#00B982" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="18,12" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#009E6F" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Background" Value="#CBD5E1" />
+                                <Setter Property="Foreground" Value="#64748B" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 4. Style từng thẻ hạng vé trong ListBox -->
+        <Style x:Key="TicketTypeItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="TicketCard" Background="#F8FAFC" BorderBrush="#E2E8F0"
+                                BorderThickness="1.5" CornerRadius="10" Padding="14,12">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TicketCard" Property="BorderBrush" Value="#00B982" />
+                                <Setter TargetName="TicketCard" Property="Background" Value="#F0FDF4" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TicketCard" Property="BorderBrush" Value="#00B982" />
+                                <Setter TargetName="TicketCard" Property="Background" Value="#ECFDF5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- HÀNG 0: THANH TIÊU ĐỀ -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,18">
+            <Button DockPanel.Dock="Left" Style="{StaticResource OutlineButton}"
+                Command="{Binding GoBackCommand}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets"
+                               FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="Quay lại" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}"
+                    Background="#FFF7ED" BorderBrush="#FB923C" Foreground="#C2410C"
+                    Visibility="{Binding IsAdmin, Converter = {StaticResource BoolToVis}}"
+                    >
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE8BF;" FontFamily="Segoe MDL2 Assets"
+                               FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="Quản lý các vé của sự kiện" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <TextBlock Text="Thông tin sự kiện" FontSize="20" FontWeight="Bold"
+                       Foreground="#0F172A" VerticalAlignment="Center" Margin="16,0,0,0" />
+        </DockPanel>
+
+        <!-- HÀNG 1: NỘI DUNG 2 CỘT -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.6*" MinWidth="350" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="1*" MinWidth="280" />
+                </Grid.ColumnDefinitions>
+
+                <!-- CỘT TRÁI: THÔNG TIN SỰ KIỆN -->
+                <StackPanel Grid.Column="0">
+
+                    <!-- Card 1: Banner + Thời gian + Địa điểm -->
+                    <Border Style="{StaticResource CardBorder}" ClipToBounds="True" Margin="0,0,0,18">
+                        <StackPanel>
+                            <!-- Banner Gradient xanh đồng bộ Sidebar -->
+                            <Border Padding="24,22">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#004B38" Offset="0" />
+                                        <GradientStop Color="#008F68" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <StackPanel>
+                                    <!-- Badge Mã sự kiện -->
+                                    <Border Background="#33FFFFFF" CornerRadius="6" Padding="10,4"
+                                            HorizontalAlignment="Left" Margin="0,0,0,12">
+                                        <TextBlock Text="{Binding Event.MaSuKien, StringFormat='{}MÃ SỰ KIỆN: {0}'}"
+                                                   Foreground="#ECFDF5" FontSize="12" FontWeight="SemiBold" />
+                                    </Border>
+
+                                    <!-- Tên sự kiện -->
+                                    <TextBlock Text="{Binding Event.TenSuKien}"
+                                               FontSize="24" FontWeight="Bold" Foreground="White"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 3 dòng thông tin: Bắt đầu, Kết thúc, Địa điểm -->
+                            <Grid Margin="24,20">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="14" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="14" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Thời gian bắt đầu -->
+                                <Border Grid.Row="0" Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                                        Background="#ECFDF5" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                    <TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                               Foreground="#008F68" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Thời gian bắt đầu" FontSize="12" Foreground="#64748B" />
+                                    <TextBlock Text="{Binding Event.ThoiGianBatDau, StringFormat='{}{0:HH:mm} - {0:dd/MM/yyyy}'}"
+                                               FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,2,0,0" />
+                                </StackPanel>
+
+                                <!-- Thời gian kết thúc -->
+                                <Border Grid.Row="2" Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                                        Background="#ECFDF5" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                    <TextBlock Text="&#xE823;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                               Foreground="#008F68" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Row="2" Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Thời gian kết thúc" FontSize="12" Foreground="#64748B" />
+                                    <TextBlock Text="{Binding Event.ThoiGianKetThuc, StringFormat='{}{0:HH:mm} - {0:dd/MM/yyyy}'}"
+                                               FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,2,0,0" />
+                                </StackPanel>
+
+                                <!-- Địa điểm tổ chức -->
+                                <Border Grid.Row="4" Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                                        Background="#ECFDF5" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                    <TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                               Foreground="#008F68" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Row="4" Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Địa điểm tổ chức" FontSize="12" Foreground="#64748B" />
+                                    <TextBlock Text="{Binding Event.DiaDiemToChuc}"
+                                               TextWrapping="Wrap"
+                                               FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Card 2: Mô tả chi tiết -->
+                    <Border Style="{StaticResource CardBorder}" Padding="24,20">
+                        <StackPanel>
+                            <TextBlock Text="Giới thiệu sự kiện" FontSize="16" FontWeight="Bold"
+                                       Foreground="#0F172A" Margin="0,0,0,10" />
+                            <Separator Background="#E2E8F0" Margin="0,0,0,12" />
+                            <TextBlock Text="{Binding Event.MoTa}"
+                                       FontSize="14" Foreground="#334155" LineHeight="22"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- CỘT PHẢI: Tạm giữ khung chờ cho Bước 4 -->
+                <!-- CỘT PHẢI: DANH SÁCH HẠNG VÉ & MUA VÉ -->
+                <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="20" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Chọn hạng vé" FontSize="16" FontWeight="Bold"
+                                   Foreground="#0F172A" Margin="0,0,0,4" />
+                        <TextBlock Text="Vui lòng chọn 1 hạng vé bên dưới để tiếp tục mua"
+                                   FontSize="12" Foreground="#64748B" Margin="0,0,0,14" TextWrapping="Wrap" />
+
+                        <ListBox ItemsSource="{Binding TicketTypes}"
+                                 SelectedItem="{Binding SelectedTicketType}"
+                                 ItemContainerStyle="{StaticResource TicketTypeItemStyle}"
+                                 BorderThickness="0" Background="Transparent"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Tên hạng vé -->
+                                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                                   Text="{Binding TenHangVe}"
+                                                   FontSize="14" FontWeight="Bold" Foreground="#0F172A"
+                                                   TextWrapping="Wrap" />
+
+                                        <!-- Giá vé (tự thêm dấu phẩy hàng nghìn) -->
+                                        <TextBlock Grid.Row="0" Grid.Column="1"
+                                                   Text="{Binding GiaVe, StringFormat='{}{0:N0} đ'}"
+                                                   FontSize="15" FontWeight="Bold" Foreground="#008F68"
+                                                   Margin="10,0,0,0" />
+
+                                        <!-- Trạng thái vé (tự đổi đỏ khi hết vé bằng DataTrigger) -->
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                                   Text="{Binding TrangThaiVe}"
+                                                   FontSize="12" Margin="0,6,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#047857" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ConVe}" Value="False">
+                                                            <Setter Property="Foreground" Value="#DC2626" />
+                                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <Separator Background="#E2E8F0" Margin="0,8,0,14" />
+
+                        <!-- Nút Mua vé ngay (Bước 5 sẽ gắn Command vào đây) -->
+                        <Button Style="{StaticResource PrimaryButton}"
+                                Command="{Binding BuyTicketCommamd}"
+                                >
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets"
+                                           FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock Text="Mua vé ngay" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
