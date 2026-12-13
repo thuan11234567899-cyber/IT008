@@ -134,12 +134,12 @@
 			</Button>
 
 			<Button DockPanel.Dock="Right" Style="{StaticResource OutlineButton}"
-                    Background="#FFF7ED" BorderBrush="#FB923C" Foreground="#C2410C"
-                    Visibility="{Binding IsAdmin, Converter = {StaticResource BoolToVis}}"
-                    >
+					Background="#FFF7ED" BorderBrush="#FB923C" Foreground="#C2410C"
+					Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}"
+					Command="{Binding ManageTicketsCommand}">		
 				<StackPanel Orientation="Horizontal">
 					<TextBlock Text="&#xE8BF;" FontFamily="Segoe MDL2 Assets"
-                               FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" />
+                   FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" />
 					<TextBlock Text="Quản lý các vé của sự kiện" VerticalAlignment="Center" />
 				</StackPanel>
 			</Button>
@@ -314,13 +314,12 @@
 
 						<Separator Background="#E2E8F0" Margin="0,8,0,14" />
 
-						<!-- Nút Mua vé ngay (Bước 5 sẽ gắn Command vào đây) -->
+						<!-- Nút Mua vé ngay -->
 						<Button Style="{StaticResource PrimaryButton}"
-                                Command="{Binding BuyTicketCommamd}"
-                                >
+								Command="{Binding BuyTicketCommand}">
 							<StackPanel Orientation="Horizontal">
 								<TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets"
-                                           FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0" />
+											FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0" />
 								<TextBlock Text="Mua vé ngay" VerticalAlignment="Center" />
 							</StackPanel>
 						</Button>

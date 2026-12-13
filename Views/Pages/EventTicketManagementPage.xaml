@@ -144,20 +144,20 @@
                                Foreground="#0F172A" Margin="0,0,0,10" />
 
 					<DataGrid Grid.Row="1"
-                              ItemsSource="{Binding TicketTypes}"
-                              AutoGenerateColumns="False"
-                              IsReadOnly="True"
-                              CanUserAddRows="False"
-                              CanUserResizeRows="False"
-                              HeadersVisibility="Column"
-                              GridLinesVisibility="Horizontal"
-                              HorizontalGridLinesBrush="#EEF2F6"
-                              BorderThickness="1"
-                              BorderBrush="#E2E8F0"
-                              Background="White"
-                              ColumnHeaderStyle="{StaticResource GridHeaderStyle}"
-                              RowStyle="{StaticResource GridRowStyle}"
-                              CellStyle="{StaticResource GridCellStyle}" SelectionChanged="DataGrid_SelectionChanged">
+							  ItemsSource="{Binding TicketTypes}"
+							  AutoGenerateColumns="False"
+							  IsReadOnly="True"
+							  CanUserAddRows="False"
+							  CanUserResizeRows="False"
+							  HeadersVisibility="Column"
+							  GridLinesVisibility="Horizontal"
+							  HorizontalGridLinesBrush="#EEF2F6"
+							  BorderThickness="1"
+							  BorderBrush="#E2E8F0"
+							  Background="White"
+							  ColumnHeaderStyle="{StaticResource GridHeaderStyle}"
+							  RowStyle="{StaticResource GridRowStyle}"
+							  CellStyle="{StaticResource GridCellStyle}">
 						<DataGrid.Columns>
 							<DataGridTextColumn Header="Tên hạng vé" Binding="{Binding TenHangVe}"
                         Width="1.6*" MinWidth="120" FontWeight="SemiBold">
@@ -222,13 +222,13 @@
 									<DataTemplate>
 										<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
 											<Button Content="Sửa" Padding="8,5" Margin="0,0,5,0" FontSize="12"
-                            Style="{StaticResource OutlineButton}"
-                            Command="{Binding DataContext.StartEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                            CommandParameter="{Binding}" />
+													Style="{StaticResource OutlineButton}"
+													Command="{Binding DataContext.StartEditCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+													CommandParameter="{Binding}" />
 											<Button Content="Xóa" Padding="8,5" FontSize="12"
-                            Style="{StaticResource DangerButton}"
-                            Command="{Binding DataContext.DeleteTicketTypeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                            CommandParameter="{Binding}" />
+													Style="{StaticResource DangerButton}"
+													Command="{Binding DataContext.DeleteTicketTypeCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+													CommandParameter="{Binding}" />
 										</StackPanel>
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>

@@ -216,22 +216,21 @@
 								<DataTemplate>
 									<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
 										<Button Content="Chi tiết" Padding="9,5" Margin="0,0,5,0" FontSize="12"
-                                                Style="{StaticResource OutlineButton}"
-                                                Command="{Binding DataContext.ViewDetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}"/>
+												Style="{StaticResource OutlineButton}"
+												Command="{Binding DataContext.ViewDetailCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+												CommandParameter="{Binding}" />	
 										<Button Content="Sửa" Padding="9,5" Margin="0,0,5,0" FontSize="12"
-                                                Style="{StaticResource OutlineButton}"  
-                                                Command="{Binding DataContext.EditEventCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}"/>
-										<Button  Content="Xóa" Padding="9,5" FontSize="12"
-                                                Style="{StaticResource DangerButton}"
-                                                Command="{Binding DataContext.DeleteEventCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}" />
+												Style="{StaticResource OutlineButton}"
+												Command="{Binding DataContext.EditEventCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+												CommandParameter="{Binding}" />
+										<Button Content="Xóa" Padding="9,5" FontSize="12"
+												Style="{StaticResource DangerButton}"
+												Command="{Binding DataContext.DeleteEventCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+												CommandParameter="{Binding}" />
 									</StackPanel>
 								</DataTemplate>
 							</DataGridTemplateColumn.CellTemplate>
 						</DataGridTemplateColumn>
-
 					</DataGrid.Columns>
 				</DataGrid>
 			</Grid>

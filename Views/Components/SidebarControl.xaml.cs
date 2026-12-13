@@ -2,8 +2,7 @@
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using DoAn_IT008.Models;
-
+using Models.Services;
 namespace DoAn_IT008.Views.Components
 {
 	public partial class SidebarControl : UserControl

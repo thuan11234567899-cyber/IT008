@@ -1,26 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Windows;
+﻿using DoAn_IT008.ViewModels;
+using Models.Services;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace DoAn_IT008.Views.Pages
 {
-	/// <summary>
-	/// Interaction logic for MyTicketPage.xaml
-	/// </summary>
 	public partial class MyTicketPage : Page
 	{
-		public MyTicketPage()
+		public MyTicketPage(IDialogService dialogService)
 		{
 			InitializeComponent();
+			DataContext = new MyTicketsViewModel(dialogService);
 		}
 	}
 }

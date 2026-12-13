@@ -149,13 +149,13 @@
 
 									<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
 										<Button Content="Chi tiết vé" Style="{StaticResource OutlineButton}"
-                                            Padding="12,6" Margin="0,0,8,0"
-                                            Command="{Binding DataContext.ViewTicketDetailCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}" />
+            Padding="12,6" Margin="0,0,8,0"
+            Command="{Binding DataContext.ViewTicketDetailCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+            CommandParameter="{Binding}" />
 
 										<Button Content="Hủy vé" Padding="12,6"
-                                            Command="{Binding DataContext.CancelTicketCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}">
+            Command="{Binding DataContext.CancelTicketCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+            CommandParameter="{Binding}">
 											<Button.Style>
 												<Style TargetType="Button" BasedOn="{StaticResource DangerButton}">
 													<Setter Property="Visibility" Value="Collapsed" />

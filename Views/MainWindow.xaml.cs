@@ -1,11 +1,15 @@
-﻿using System.Windows;
-using DoAn_IT008.Models;
+﻿using DoAn_IT008.Models;
 using DoAn_IT008.Views.Pages;
+using DoAn_IT008.Views.Services;
+using Models.Services;
+using System.Windows;
 
 namespace DoAn_IT008.Views
 {
-	public partial class MainWindow : Window
+	public partial class MainWindow : Window, INavigationService
 	{
+		private readonly IDialogService _dialogService = new WpfDialogService();
+
 		public MainWindow()
 		{
 			InitializeComponent();
@@ -14,87 +18,101 @@ namespace DoAn_IT008.Views
 			{
 				bool isAuthPage = e.Content is INoSidebarPage;
 
-				// Ẩn Sidebar nếu Page có gắn INoSidebarPage (LoginPage, RegisterPage...)
 				MainSidebar.Visibility = isAuthPage
 					? Visibility.Collapsed
 					: Visibility.Visible;
 
-				// Cập nhật tên người dùng & ẩn/hiện menu Admin mỗi khi hiện Sidebar
 				if (!isAuthPage)
 				{
 					MainSidebar.UpdateUserInfo();
 				}
 
-				// Đồng bộ lại trạng thái Active trên Sidebar khi vào Trang chủ
-				if (e.Content is HomePage)
+				string? activeTag = e.Content switch
 				{
-					MainSidebar.SetActiveMenu("Home");
+					HomePage or EventDetailPage or BuyTicketPage => "Home",
+					MyInfoPage => "UserInfo",
+					MyTicketPage => "UserTickets",
+					UserManagementPage => "UserManagement",
+					EventManagementPage or AddEditEventPage or EventTicketManagementPage => "EventManagement",
+					_ => null
+				};
+
+				if (activeTag != null)
+				{
+					MainSidebar.SetActiveMenu(activeTag);
 				}
 			};
 
-			// Khởi động vào màn hình Đăng nhập (không có Sidebar)
-			MainFrame.Navigate(new HomePage());
+			NavigateTo("Login");
 		}
 
-		private void MainSidebar_NavigationRequested(object? sender, string routeTag)
+		public void NavigateTo(string routeTag, object? parameter = null)
 		{
-			// Chặn điều hướng vào các trang quản trị nếu không phải Admin
-			bool isAdminRoute = routeTag is "UserManagement" or "EventManagement";
+			bool isAdminRoute = routeTag is "UserManagement" or "EventManagement"
+											or "AddEditEvent" or "EventTicketManagement";
+
 			if (isAdminRoute && AuthService.CurrentUser?.Role != "Admin")
 			{
-				MessageBox.Show(
+				_dialogService.ShowWarning(
 					"Bạn không có quyền truy cập chức năng quản trị.",
-					"Từ chối truy cập",
-					MessageBoxButton.OK,
-					MessageBoxImage.Warning);
+					"Từ chối truy cập");
 				return;
 			}
 
 			switch (routeTag)
 			{
 				case "Home":
-					MainFrame.Navigate(new HomePage());
+					MainFrame.Navigate(new HomePage(this));
 					break;
 				case "Login":
-					MainFrame.Navigate(new LoginPage());
+					MainFrame.Navigate(new LoginPage(this, _dialogService));
 					break;
 				case "Register":
-					MainFrame.Navigate(new RegisterPage());
+					MainFrame.Navigate(new RegisterPage(this, _dialogService));
 					break;
 				case "Logout":
 					AuthService.Logout();
-					MainFrame.Navigate(new LoginPage());
-
+					MainFrame.Navigate(new LoginPage(this, _dialogService));
 					while (MainFrame.CanGoBack)
 					{
 						MainFrame.RemoveBackEntry();
 					}
 					break;
 				case "UserInfo":
-					MainFrame.Navigate(new MyInfoPage());
+					MainFrame.Navigate(new MyInfoPage(this, _dialogService));
 					break;
 				case "UserTickets":
-					MainFrame.Navigate(new MyTicketPage());
+					MainFrame.Navigate(new MyTicketPage(_dialogService));
 					break;
 				case "UserManagement":
-					MainFrame.Navigate(new UserManagementPage());
+					MainFrame.Navigate(new UserManagementPage(_dialogService));
 					break;
 				case "EventManagement":
-					MainFrame.Navigate(new EventManagementPage());
+					MainFrame.Navigate(new EventManagementPage(this, _dialogService));
 					break;
 				case "EventDetail":
-					MainFrame.Navigate(new EventDetailPage());
+					MainFrame.Navigate(new EventDetailPage(parameter as SuKien, this));
 					break;
 				case "BuyTicket":
-					MainFrame.Navigate(new BuyTicketPage());
+					var tuple = parameter as (SuKien, LoaiVeSuKien)?;
+					MainFrame.Navigate(new BuyTicketPage(tuple?.Item1, tuple?.Item2, this, _dialogService));
 					break;
 				case "AddEditEvent":
-					MainFrame.Navigate(new AddEditEventPage());
+					MainFrame.Navigate(new AddEditEventPage(parameter as SuKien, this, _dialogService));
 					break;
 				case "EventTicketManagement":
-					MainFrame.Navigate(new EventTicketManagementPage());
+					MainFrame.Navigate(new EventTicketManagementPage(parameter as SuKien, this, _dialogService));
 					break;
 			}
 		}
+
+		public void GoBack()
+		{
+			if (MainFrame.CanGoBack)
+				MainFrame.GoBack();
+		}
+
+		private void MainSidebar_NavigationRequested(object? sender, string routeTag)
+			=> NavigateTo(routeTag);
 	}
 }

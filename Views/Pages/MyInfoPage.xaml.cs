@@ -1,26 +1,34 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using DoAn_IT008.ViewModels;
+using Models.Services;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace DoAn_IT008.Views.Pages
 {
-	/// <summary>
-	/// Interaction logic for MyInfoPage.xaml
-	/// </summary>
 	public partial class MyInfoPage : Page
 	{
-		public MyInfoPage()
+		private readonly MyInfoViewModel _viewModel;
+
+		public MyInfoPage(INavigationService navService, IDialogService dialogService)
 		{
 			InitializeComponent();
+			_viewModel = new MyInfoViewModel(navService, dialogService);
+			_viewModel.ClearPasswordBoxesAction = () =>
+			{
+				PwdCurrent.Clear();
+				PwdNew.Clear();
+				PwdConfirm.Clear();
+			};
+			DataContext = _viewModel;
 		}
+
+		private void PwdCurrent_PasswordChanged(object sender, RoutedEventArgs e)
+			=> _viewModel.CurrentPassword = PwdCurrent.Password;
+
+		private void PwdNew_PasswordChanged(object sender, RoutedEventArgs e)
+			=> _viewModel.NewPassword = PwdNew.Password;
+
+		private void PwdConfirm_PasswordChanged(object sender, RoutedEventArgs e)
+			=> _viewModel.ConfirmNewPassword = PwdConfirm.Password;
 	}
 }

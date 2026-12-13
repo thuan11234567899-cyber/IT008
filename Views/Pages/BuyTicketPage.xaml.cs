@@ -1,28 +1,20 @@
-﻿using DoAn_IT008.ViewModels;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Windows;
+﻿using DoAn_IT008.Models;
+using DoAn_IT008.ViewModels;
+using Models.Services;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace DoAn_IT008.Views.Pages
 {
-	/// <summary>
-	/// Interaction logic for BuyTicketPage.xaml
-	/// </summary>
 	public partial class BuyTicketPage : Page
 	{
-		public BuyTicketPage()
+		public BuyTicketPage(
+			SuKien? suKien,
+			LoaiVeSuKien? ticketType,
+			INavigationService navService,
+			IDialogService dialogService)
 		{
 			InitializeComponent();
-			DataContext = new BuyTicketViewModel();
+			DataContext = new BuyTicketViewModel(suKien, ticketType, navService, dialogService);
 		}
 	}
 }
