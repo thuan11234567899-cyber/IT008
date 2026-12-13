@@ -151,7 +151,7 @@
 									<TextBlock Text="Số điện thoại" FontSize="13" FontWeight="SemiBold"
                                                Foreground="#334155" Margin="0,0,0,6" />
 									<TextBox Style="{StaticResource ModernTextBox}"
-                                             Text="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged}"
+                                             Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"
                                              IsReadOnly="{Binding IsReadOnly}" />
 								</StackPanel>
 							</Grid>

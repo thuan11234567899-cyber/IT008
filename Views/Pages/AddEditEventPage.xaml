@@ -52,14 +52,14 @@
                         <Run Text="Tên sự kiện " /><Run Text="*" Foreground="#DC2626" />
 					</TextBlock>
 					<TextBox Style="{StaticResource ModernTextBox}" Margin="0,0,0,16"
-                             Text="{Binding TenSuKien, UpdateSourceTrigger=PropertyChanged}" />
+                             Text="{Binding EventName, UpdateSourceTrigger=PropertyChanged}" />
 
 					<!-- 2. Địa điểm tổ chức (DiaDiemToChuc) -->
 					<TextBlock Style="{StaticResource FieldLabel}">
                         <Run Text="Địa điểm tổ chức " /><Run Text="*" Foreground="#DC2626" />
 					</TextBlock>
 					<TextBox Style="{StaticResource ModernTextBox}" Margin="0,0,0,16"
-                             Text="{Binding DiaDiemToChuc, UpdateSourceTrigger=PropertyChanged}" />
+                             Text="{Binding Location, UpdateSourceTrigger=PropertyChanged}" />
 
 					<!-- 3. Thời gian bắt đầu & Thời gian kết thúc (2 cột co giãn) -->
 					<Grid Margin="0,0,0,16">
@@ -126,7 +126,7 @@
                              Height="120" AcceptsReturn="True" TextWrapping="Wrap"
                              VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
                              Margin="0,0,0,16"
-                             Text="{Binding MoTa, UpdateSourceTrigger=PropertyChanged}" />
+                             Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
 
 					<!-- 5. Khung báo lỗi Validate (tự ẩn khi không có lỗi) -->
 					<Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1"

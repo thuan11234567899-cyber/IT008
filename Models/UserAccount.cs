@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DoAn_IT008.Models
 {
@@ -12,6 +10,8 @@ namespace DoAn_IT008.Models
 		public string Password { get; set; } = string.Empty;
 		public string FullName { get; set; } = string.Empty;
 		public string Phone { get; set; } = string.Empty;
+		public DateTime? DateOfBirth { get; set; }
+		public string Address { get; set; } = string.Empty;
 		public string Role { get; set; } = "User";
 		public bool IsActive { get; set; } = true;
 		public DateTime CreatedAt { get; set; } = DateTime.Now;

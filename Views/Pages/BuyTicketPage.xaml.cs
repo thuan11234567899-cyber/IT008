@@ -8,8 +8,8 @@ namespace DoAn_IT008.Views.Pages
 	public partial class BuyTicketPage : Page
 	{
 		public BuyTicketPage(
-			SuKien? suKien,
-			LoaiVeSuKien? ticketType,
+			Event? suKien,
+			EventTicketType? ticketType,
 			INavigationService navService,
 			IDialogService dialogService)
 		{

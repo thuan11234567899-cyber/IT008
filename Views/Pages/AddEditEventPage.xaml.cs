@@ -7,7 +7,7 @@ namespace DoAn_IT008.Views.Pages
 {
 	public partial class AddEditEventPage : Page
 	{
-		public AddEditEventPage(SuKien? editingEvent, INavigationService navService, IDialogService dialogService)
+		public AddEditEventPage(Event? editingEvent, INavigationService navService, IDialogService dialogService)
 		{
 			InitializeComponent();
 			DataContext = new AddEditEventViewModel(editingEvent, navService, dialogService);

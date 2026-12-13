@@ -84,7 +84,7 @@
 				<TextBlock Text="Quản lý các vé của sự kiện" FontSize="20" FontWeight="Bold" Foreground="#0F172A" />
 				<TextBlock FontSize="13" Foreground="#64748B" Margin="0,2,0,0">
                     <Run Text="Sự kiện: " />
-                    <Run Text="{Binding Event.TenSuKien, Mode=OneWay}" FontWeight="SemiBold" Foreground="#004B38" />
+                    <Run Text="{Binding Event.EventName, Mode=OneWay}" FontWeight="SemiBold" Foreground="#004B38" />
 				</TextBlock>
 			</StackPanel>
 		</DockPanel>
@@ -159,7 +159,7 @@
 							  RowStyle="{StaticResource GridRowStyle}"
 							  CellStyle="{StaticResource GridCellStyle}">
 						<DataGrid.Columns>
-							<DataGridTextColumn Header="Tên hạng vé" Binding="{Binding TenHangVe}"
+							<DataGridTextColumn Header="Tên hạng vé" Binding="{Binding TicketTypeName}"
                         Width="1.6*" MinWidth="120" FontWeight="SemiBold">
 								<DataGridTextColumn.ElementStyle>
 									<Style TargetType="TextBlock">
@@ -169,16 +169,16 @@
 								</DataGridTextColumn.ElementStyle>
 							</DataGridTextColumn>
 
-							<DataGridTextColumn Header="Giá vé" Binding="{Binding GiaVe, StringFormat='{}{0:N0} đ'}"
+							<DataGridTextColumn Header="Giá vé" Binding="{Binding Price, StringFormat='{}{0:N0} đ'}"
                         Width="1*" MinWidth="100" FontWeight="SemiBold" Foreground="#008F68" />
 
 							<DataGridTemplateColumn Header="Đã bán / Tổng" Width="1.1*" MinWidth="115">
 								<DataGridTemplateColumn.CellTemplate>
 									<DataTemplate>
 										<TextBlock VerticalAlignment="Center">
-                    <Run Text="{Binding SoLuongDaBan, Mode=OneWay}" FontWeight="Bold" />
+                    <Run Text="{Binding SoldQuantity, Mode=OneWay}" FontWeight="Bold" />
                     <Run Text=" / " Foreground="#94A3B8" />
-                    <Run Text="{Binding TongSoLuong, Mode=OneWay}" Foreground="#475569" />
+                    <Run Text="{Binding TotalQuantity, Mode=OneWay}" Foreground="#475569" />
 										</TextBlock>
 									</DataTemplate>
 								</DataGridTemplateColumn.CellTemplate>
@@ -192,7 +192,7 @@
 												<Style TargetType="Border">
 													<Setter Property="Background" Value="#ECFDF5" />
 													<Style.Triggers>
-														<DataTrigger Binding="{Binding ConVe}" Value="False">
+														<DataTrigger Binding="{Binding IsAvailable}" Value="False">
 															<Setter Property="Background" Value="#FEF2F2" />
 														</DataTrigger>
 													</Style.Triggers>
@@ -204,7 +204,7 @@
 														<Setter Property="Text" Value="Còn vé" />
 														<Setter Property="Foreground" Value="#047857" />
 														<Style.Triggers>
-															<DataTrigger Binding="{Binding ConVe}" Value="False">
+															<DataTrigger Binding="{Binding IsAvailable}" Value="False">
 																<Setter Property="Text" Value="Hết vé" />
 																<Setter Property="Foreground" Value="#DC2626" />
 															</DataTrigger>
@@ -251,19 +251,19 @@
                             <Run Text="Tên hạng vé " /><Run Text="*" Foreground="#DC2626" />
 						</TextBlock>
 						<TextBox Style="{StaticResource ModernTextBox}" Margin="0,0,0,10"
-                                 Text="{Binding TenHangVe, UpdateSourceTrigger=PropertyChanged}" />
+                                 Text="{Binding TicketTypeName, UpdateSourceTrigger=PropertyChanged}" />
 
 						<TextBlock Style="{StaticResource FieldLabel}">
                             <Run Text="Giá vé (VNĐ) " /><Run Text="*" Foreground="#DC2626" />
 						</TextBlock>
 						<TextBox Style="{StaticResource ModernTextBox}" Margin="0,0,0,10"
-                                 Text="{Binding GiaVeText, UpdateSourceTrigger=PropertyChanged}" />
+                                 Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}" />
 
 						<TextBlock Style="{StaticResource FieldLabel}">
                             <Run Text="Tổng số lượng vé " /><Run Text="*" Foreground="#DC2626" />
 						</TextBlock>
 						<TextBox Style="{StaticResource ModernTextBox}" Margin="0,0,0,12"
-                                 Text="{Binding TongSoLuongText, UpdateSourceTrigger=PropertyChanged}" />
+                                 Text="{Binding TotalQuantityText, UpdateSourceTrigger=PropertyChanged}" />
 
 						<!-- Khung báo lỗi Validate (tự ẩn khi chưa có lỗi) -->
 						<Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1"

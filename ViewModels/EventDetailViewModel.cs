@@ -11,17 +11,17 @@ namespace DoAn_IT008.ViewModels
 	{
 		private readonly INavigationService _navService;
 
-		private SuKien _event = null!;
-		public SuKien Event
+		private Event _event = null!;
+		public Event Event
 		{
 			get => _event;
 			set => SetProperty(ref _event, value);
 		}
 
-		public ObservableCollection<LoaiVeSuKien> TicketTypes { get; set; }
+		public ObservableCollection<EventTicketType> TicketTypes { get; set; }
 
-		private LoaiVeSuKien? _selectedTicketType;
-		public LoaiVeSuKien? SelectedTicketType
+		private EventTicketType? _selectedTicketType;
+		public EventTicketType? SelectedTicketType
 		{
 			get => _selectedTicketType;
 			set
@@ -44,26 +44,26 @@ namespace DoAn_IT008.ViewModels
 		public ICommand BuyTicketCommand { get; }
 		public ICommand ManageTicketsCommand { get; }
 
-		public EventDetailViewModel(SuKien? suKien, INavigationService navService)
+		public EventDetailViewModel(Event? suKien, INavigationService navService)
 		{
 			_navService = navService;
 			IsAdmin = AuthService.CurrentUser?.Role == "Admin";
 
-			Event = suKien ?? new SuKien
+			Event = suKien ?? new Event
 			{
-				MaSuKien = 202,
-				TenSuKien = "Live Concert: Giai Điệu Tuổi Trẻ UIT 2026",
-				DiaDiemToChuc = "Sân khấu ngoài trời - Đại học CNTT, TP. Thủ Đức",
-				ThoiGianBatDau = new DateTime(2026, 12, 25, 19, 0, 0),
-				ThoiGianKetThuc = new DateTime(2026, 12, 25, 22, 30, 0),
-				MoTa = "Đêm nhạc kết nối sinh viên toàn khu đô thị Đại học Quốc gia với sự góp mặt của các CLB âm nhạc và khách mời đặc biệt."
+				EventId = 202,
+				EventName = "Live Concert: Giai Điệu Tuổi Trẻ UIT 2026",
+				Location = "Sân khấu ngoài trời - Đại học CNTT, TP. Thủ Đức",
+				StartTime = new DateTime(2026, 12, 25, 19, 0, 0),
+				EndTime = new DateTime(2026, 12, 25, 22, 30, 0),
+				Description = "Đêm nhạc kết nối sinh viên toàn khu đô thị Đại học Quốc gia với sự góp mặt của các CLB âm nhạc và khách mời đặc biệt."
 			};
 
-			TicketTypes = new ObservableCollection<LoaiVeSuKien>
+			TicketTypes = new ObservableCollection<EventTicketType>
 			{
-				new LoaiVeSuKien { MaVe = 1, MaSuKien = Event.MaSuKien, TenHangVe = "Vé Standard", GiaVe = 150000, TongSoLuong = 200, SoLuongDaBan = 145 },
-				new LoaiVeSuKien { MaVe = 2, MaSuKien = Event.MaSuKien, TenHangVe = "Vé VIP (Hàng đầu)", GiaVe = 350000, TongSoLuong = 50, SoLuongDaBan = 38 },
-				new LoaiVeSuKien { MaVe = 3, MaSuKien = Event.MaSuKien, TenHangVe = "Vé Early Bird", GiaVe = 100000, TongSoLuong = 100, SoLuongDaBan = 100 }
+				new EventTicketType { TicketId = 1, EventId = Event.EventId, TicketTypeName = "Vé Standard", Price = 150000, TotalQuantity = 200, SoldQuantity = 145 },
+				new EventTicketType { TicketId = 2, EventId = Event.EventId, TicketTypeName = "Vé VIP (Hàng đầu)", Price = 350000, TotalQuantity = 50, SoldQuantity = 38 },
+				new EventTicketType { TicketId = 3, EventId = Event.EventId, TicketTypeName = "Vé Early Bird", Price = 100000, TotalQuantity = 100, SoldQuantity = 100 }
 			};
 
 			GoBackCommand = new RelayCommand(_ => _navService.GoBack());
@@ -74,12 +74,12 @@ namespace DoAn_IT008.ViewModels
 					if (SelectedTicketType != null)
 						_navService.NavigateTo("BuyTicket", (Event, SelectedTicketType));
 				},
-				canExecute: _ => SelectedTicketType != null && SelectedTicketType.ConVe);
+				canExecute: _ => SelectedTicketType != null && SelectedTicketType.IsAvailable);
 
 			ManageTicketsCommand = new RelayCommand(_ =>
 				_navService.NavigateTo("EventTicketManagement", Event));
 
-			SelectedTicketType = TicketTypes.FirstOrDefault(v => v.ConVe);
+			SelectedTicketType = TicketTypes.FirstOrDefault(v => v.IsAvailable);
 		}
 	}
 }

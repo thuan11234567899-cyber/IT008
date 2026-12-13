@@ -48,20 +48,28 @@ namespace DoAn_IT008.ViewModels
 	{
 		private readonly IDialogService _dialogService;
 		private readonly List<UserRowItem> _allUsers = new();
+		private string _selectedRoleFilter = "ALL";
 
 		public ObservableCollection<UserRowItem> FilteredUsers { get; } = new();
 
-		private string _searchText = string.Empty;
-		public string SearchText
+		private string _searchKeyword = string.Empty;
+		public string SearchKeyword
 		{
-			get => _searchText;
+			get => _searchKeyword;
 			set
 			{
-				if (SetProperty(ref _searchText, value))
+				if (SetProperty(ref _searchKeyword, value))
 					ApplyFilter();
 			}
 		}
 
+		public int TotalUsers => _allUsers.Count;
+		public int AdminUsers => _allUsers.Count(u => u.Account.Role == "Admin");
+		public int CustomerUsers => _allUsers.Count(u => u.Account.Role != "Admin");
+		public string AllFilterLabel => $"Tất cả ({TotalUsers})";
+		public string PageInfoText => $"Hiển thị {FilteredUsers.Count} trên tổng số {_allUsers.Count} người dùng";
+
+		public ICommand FilterRoleCommand { get; }
 		public ICommand ClearSearchCommand { get; }
 		public ICommand AddUserCommand { get; }
 		public ICommand EditUserCommand { get; }
@@ -73,7 +81,13 @@ namespace DoAn_IT008.ViewModels
 
 			LoadUsers();
 
-			ClearSearchCommand = new RelayCommand(_ => SearchText = string.Empty);
+			FilterRoleCommand = new RelayCommand(param =>
+			{
+				_selectedRoleFilter = param?.ToString()?.ToUpperInvariant() ?? "ALL";
+				ApplyFilter();
+			});
+
+			ClearSearchCommand = new RelayCommand(_ => SearchKeyword = string.Empty);
 			AddUserCommand = new RelayCommand(_ =>
 				_dialogService.ShowInfo("Chức năng mở Dialog thêm người dùng mới.", "Thêm người dùng"));
 
@@ -97,23 +111,43 @@ namespace DoAn_IT008.ViewModels
 			{
 				_allUsers.Add(new UserRowItem(acc, acc.Role == "Admin" ? 0 : 5));
 			}
+			RefreshStats();
 			ApplyFilter();
+		}
+
+		private void RefreshStats()
+		{
+			OnPropertyChanged(nameof(TotalUsers));
+			OnPropertyChanged(nameof(AdminUsers));
+			OnPropertyChanged(nameof(CustomerUsers));
+			OnPropertyChanged(nameof(AllFilterLabel));
+			OnPropertyChanged(nameof(PageInfoText));
 		}
 
 		private void ApplyFilter()
 		{
-			string keyword = (SearchText ?? string.Empty).Trim().ToLowerInvariant();
+			string keyword = (SearchKeyword ?? string.Empty).Trim().ToLowerInvariant();
 
 			var filtered = _allUsers.Where(u =>
-				string.IsNullOrEmpty(keyword) ||
-				u.FullName.ToLowerInvariant().Contains(keyword) ||
-				u.Username.ToLowerInvariant().Contains(keyword) ||
-				u.Email.ToLowerInvariant().Contains(keyword) ||
-				u.Phone.ToLowerInvariant().Contains(keyword));
+			{
+				bool matchRole = _selectedRoleFilter == "ALL"
+					|| (_selectedRoleFilter == "ADMIN" && u.Account.Role == "Admin")
+					|| (_selectedRoleFilter == "CUSTOMER" && u.Account.Role != "Admin");
+
+				bool matchKeyword = string.IsNullOrEmpty(keyword) ||
+					u.FullName.ToLowerInvariant().Contains(keyword) ||
+					u.Username.ToLowerInvariant().Contains(keyword) ||
+					u.Email.ToLowerInvariant().Contains(keyword) ||
+					u.Phone.ToLowerInvariant().Contains(keyword);
+
+				return matchRole && matchKeyword;
+			});
 
 			FilteredUsers.Clear();
 			foreach (var item in filtered)
 				FilteredUsers.Add(item);
+
+			OnPropertyChanged(nameof(PageInfoText));
 		}
 
 		private void DeleteUser(UserRowItem item)
@@ -134,6 +168,7 @@ namespace DoAn_IT008.ViewModels
 			AuthService.RemoveUser(item.Account);
 			_allUsers.Remove(item);
 			FilteredUsers.Remove(item);
+			RefreshStats();
 		}
 	}
 }

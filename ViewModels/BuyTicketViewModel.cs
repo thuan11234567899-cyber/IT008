@@ -19,8 +19,8 @@ namespace DoAn_IT008.ViewModels
 		private readonly INavigationService _navService;
 		private readonly IDialogService _dialogService;
 
-		public SuKien Event { get; set; }
-		public LoaiVeSuKien TicketType { get; set; }
+		public Event Event { get; set; }
+		public EventTicketType TicketType { get; set; }
 
 		private int _quantity = 1;
 		public int Quantity
@@ -30,7 +30,7 @@ namespace DoAn_IT008.ViewModels
 			{
 				if (SetProperty(ref _quantity, value))
 				{
-					OnPropertyChanged(nameof(TongTien));
+					OnPropertyChanged(nameof(TotalAmount));
 					((RelayCommand)DecreaseQuantityCommand).RaiseCanExecuteChanged();
 					((RelayCommand)IncreaseQuantityCommand).RaiseCanExecuteChanged();
 					((RelayCommand)ConfirmPurchaseCommand).RaiseCanExecuteChanged();
@@ -38,7 +38,7 @@ namespace DoAn_IT008.ViewModels
 			}
 		}
 
-		public decimal TongTien => TicketType != null ? Quantity * TicketType.GiaVe : 0;
+		public decimal TotalAmount => TicketType != null ? Quantity * TicketType.Price : 0;
 
 		public ObservableCollection<PaymentMethodOption> PaymentMethods { get; set; }
 
@@ -61,30 +61,30 @@ namespace DoAn_IT008.ViewModels
 		public ICommand ConfirmPurchaseCommand { get; }
 
 		public BuyTicketViewModel(
-			SuKien? suKien,
-			LoaiVeSuKien? ticketType,
+			Event? suKien,
+			EventTicketType? ticketType,
 			INavigationService navService,
 			IDialogService dialogService)
 		{
 			_navService = navService;
 			_dialogService = dialogService;
 
-			Event = suKien ?? new SuKien
+			Event = suKien ?? new Event
 			{
-				MaSuKien = 202,
-				TenSuKien = "Live Concert: Giai Điệu Tuổi Trẻ UIT 2026",
-				DiaDiemToChuc = "Sân khấu ngoài trời - Đại học CNTT, TP. Thủ Đức",
-				ThoiGianBatDau = new DateTime(2026, 12, 25, 19, 0, 0)
+				EventId = 202,
+				EventName = "Live Concert: Giai Điệu Tuổi Trẻ UIT 2026",
+				Location = "Sân khấu ngoài trời - Đại học CNTT, TP. Thủ Đức",
+				StartTime = new DateTime(2026, 12, 25, 19, 0, 0)
 			};
 
-			TicketType = ticketType ?? new LoaiVeSuKien
+			TicketType = ticketType ?? new EventTicketType
 			{
-				MaVe = 2,
-				MaSuKien = 202,
-				TenHangVe = "Vé VIP (Hàng đầu)",
-				GiaVe = 350000,
-				TongSoLuong = 50,
-				SoLuongDaBan = 46
+				TicketId = 2,
+				EventId = 202,
+				TicketTypeName = "Vé VIP (Hàng đầu)",
+				Price = 350000,
+				TotalQuantity = 50,
+				SoldQuantity = 46
 			};
 
 			PaymentMethods = new ObservableCollection<PaymentMethodOption>
@@ -104,15 +104,15 @@ namespace DoAn_IT008.ViewModels
 
 			IncreaseQuantityCommand = new RelayCommand(
 				execute: _ => Quantity++,
-				canExecute: _ => TicketType != null && Quantity < TicketType.SoLuongConLai);
+				canExecute: _ => TicketType != null && Quantity < TicketType.RemainingQuantity);
 
 			ConfirmPurchaseCommand = new RelayCommand(
 				execute: _ => ConfirmPurchase(),
 				canExecute: _ => TicketType != null
 							&& SelectedPaymentMethod != null
-							&& TicketType.SoLuongConLai > 0
+							&& TicketType.RemainingQuantity > 0
 							&& Quantity >= 1
-							&& Quantity <= TicketType.SoLuongConLai);
+							&& Quantity <= TicketType.RemainingQuantity);
 		}
 
 		private void ConfirmPurchase()
@@ -121,9 +121,9 @@ namespace DoAn_IT008.ViewModels
 				return;
 
 			bool confirmed = _dialogService.Confirm(
-				$"Xác nhận đặt {Quantity} vé [{TicketType.TenHangVe}]?\n" +
+				$"Xác nhận đặt {Quantity} vé [{TicketType.TicketTypeName}]?\n" +
 				$"Phương thức: {SelectedPaymentMethod.Name}\n" +
-				$"Tổng tiền: {TongTien:N0} đ",
+				$"Tổng tiền: {TotalAmount:N0} đ",
 				"Xác nhận thanh toán");
 
 			if (!confirmed)
@@ -131,30 +131,30 @@ namespace DoAn_IT008.ViewModels
 
 			try
 			{
-				var order = new ChiTietDatVe
+				var order = new BookingDetail
 				{
-					User_id = AuthService.CurrentUser?.UserId ?? 0,
-					MaVe = TicketType.MaVe,
-					SoLuong = Quantity,
-					PhuongThucTT = SelectedPaymentMethod.Name,
-					NgayDatVe = DateTime.Now,
-					TongTien = TongTien,
-					TrangThai = SelectedPaymentMethod.Name == "Tiền mặt tại quầy" ? "Chờ Thanh Toán" : "Đã Thanh Toán"
+					UserId = AuthService.CurrentUser?.UserId ?? 0,
+					TicketId = TicketType.TicketId,
+					Quantity = Quantity,
+					PaymentMethod = SelectedPaymentMethod.Name,
+					BookingDate = DateTime.Now,
+					TotalAmount = TotalAmount,
+					Status = SelectedPaymentMethod.Name == "Tiền mặt tại quầy" ? "Chờ Thanh Toán" : "Đã Thanh Toán"
 				};
 
-				TicketType.SoLuongDaBan += Quantity;
+				TicketType.SoldQuantity += Quantity;
 				OnPropertyChanged(nameof(TicketType));
 
 				_dialogService.ShowInfo(
 					$"Đặt vé thành công!\n" +
-					$"- Hạng vé: {TicketType.TenHangVe} (x{Quantity})\n" +
-					$"- Phương thức: {order.PhuongThucTT}\n" +
-					$"- Tổng tiền: {order.TongTien:N0} đ\n" +
-					$"- Trạng thái: {order.TrangThai}\n" +
-					$"- Thời gian đặt: {order.NgayDatVe:HH:mm dd/MM/yyyy}",
+					$"- Hạng vé: {TicketType.TicketTypeName} (x{Quantity})\n" +
+					$"- Phương thức: {order.PaymentMethod}\n" +
+					$"- Tổng tiền: {order.TotalAmount:N0} đ\n" +
+					$"- Trạng thái: {order.Status}\n" +
+					$"- Thời gian đặt: {order.BookingDate:HH:mm dd/MM/yyyy}",
 					"Thành công");
 
-				Quantity = TicketType.SoLuongConLai > 0 ? 1 : 0;
+				Quantity = TicketType.RemainingQuantity > 0 ? 1 : 0;
 			}
 			catch (Exception ex)
 			{

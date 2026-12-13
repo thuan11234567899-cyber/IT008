@@ -9,13 +9,13 @@ namespace DoAn_IT008.ViewModels
 {
 	public class AddEditEventViewModel : BaseViewModel
 	{
-		private readonly SuKien? _editingEvent;
+		private readonly Event? _editingEvent;
 		private readonly INavigationService _navService;
 		private readonly IDialogService _dialogService;
 
 		public string PageTitle => _editingEvent == null
 			? "Thêm sự kiện mới"
-			: $"Chỉnh sửa sự kiện #{_editingEvent.MaSuKien}";
+			: $"Chỉnh sửa sự kiện #{_editingEvent.EventId}";
 
 		public string SaveButtonText => _editingEvent == null
 			? "Tạo sự kiện"
@@ -24,25 +24,25 @@ namespace DoAn_IT008.ViewModels
 		public List<string> Hours { get; } = Enumerable.Range(0, 24).Select(h => h.ToString("00")).ToList();
 		public List<string> Minutes { get; } = Enumerable.Range(0, 12).Select(i => (i * 5).ToString("00")).ToList();
 
-		private string _tenSuKien = string.Empty;
-		public string TenSuKien
+		private string _eventName = string.Empty;
+		public string EventName
 		{
-			get => _tenSuKien;
-			set { SetProperty(ref _tenSuKien, value); ClearError(); }
+			get => _eventName;
+			set { SetProperty(ref _eventName, value); ClearError(); }
 		}
 
-		private string _diaDiemToChuc = string.Empty;
-		public string DiaDiemToChuc
+		private string _location = string.Empty;
+		public string Location
 		{
-			get => _diaDiemToChuc;
-			set { SetProperty(ref _diaDiemToChuc, value); ClearError(); }
+			get => _location;
+			set { SetProperty(ref _location, value); ClearError(); }
 		}
 
-		private string _moTa = string.Empty;
-		public string MoTa
+		private string _description = string.Empty;
+		public string Description
 		{
-			get => _moTa;
-			set => SetProperty(ref _moTa, value);
+			get => _description;
+			set => SetProperty(ref _description, value);
 		}
 
 		private DateTime? _startDate;
@@ -104,7 +104,7 @@ namespace DoAn_IT008.ViewModels
 		public ICommand CancelCommand { get; }
 
 		public AddEditEventViewModel(
-			SuKien? editingEvent,
+			Event? editingEvent,
 			INavigationService navService,
 			IDialogService dialogService)
 		{
@@ -114,17 +114,17 @@ namespace DoAn_IT008.ViewModels
 
 			if (_editingEvent != null)
 			{
-				TenSuKien = _editingEvent.TenSuKien;
-				DiaDiemToChuc = _editingEvent.DiaDiemToChuc;
-				MoTa = _editingEvent.MoTa;
+				EventName = _editingEvent.EventName;
+				Location = _editingEvent.Location;
+				Description = _editingEvent.Description;
 
-				StartDate = _editingEvent.ThoiGianBatDau.Date;
-				StartHour = _editingEvent.ThoiGianBatDau.Hour.ToString("00");
-				StartMinute = ((_editingEvent.ThoiGianBatDau.Minute / 5) * 5).ToString("00");
+				StartDate = _editingEvent.StartTime.Date;
+				StartHour = _editingEvent.StartTime.Hour.ToString("00");
+				StartMinute = ((_editingEvent.StartTime.Minute / 5) * 5).ToString("00");
 
-				EndDate = _editingEvent.ThoiGianKetThuc.Date;
-				EndHour = _editingEvent.ThoiGianKetThuc.Hour.ToString("00");
-				EndMinute = ((_editingEvent.ThoiGianKetThuc.Minute / 5) * 5).ToString("00");
+				EndDate = _editingEvent.EndTime.Date;
+				EndHour = _editingEvent.EndTime.Hour.ToString("00");
+				EndMinute = ((_editingEvent.EndTime.Minute / 5) * 5).ToString("00");
 			}
 			else
 			{
@@ -143,17 +143,17 @@ namespace DoAn_IT008.ViewModels
 
 		private void SaveEvent()
 		{
-			if (string.IsNullOrWhiteSpace(TenSuKien))
+			if (string.IsNullOrWhiteSpace(EventName))
 			{
 				ErrorMessage = "Vui lòng nhập tên sự kiện.";
 				return;
 			}
-			if (TenSuKien.Trim().Length > 100)
+			if (EventName.Trim().Length > 100)
 			{
 				ErrorMessage = "Tên sự kiện không được vượt quá 100 ký tự.";
 				return;
 			}
-			if (string.IsNullOrWhiteSpace(DiaDiemToChuc))
+			if (string.IsNullOrWhiteSpace(Location))
 			{
 				ErrorMessage = "Vui lòng nhập địa điểm tổ chức.";
 				return;
@@ -180,20 +180,20 @@ namespace DoAn_IT008.ViewModels
 
 			try
 			{
-				var savedEvent = _editingEvent ?? new SuKien();
-				savedEvent.TenSuKien = TenSuKien.Trim();
-				savedEvent.DiaDiemToChuc = DiaDiemToChuc.Trim();
-				savedEvent.ThoiGianBatDau = startTime;
-				savedEvent.ThoiGianKetThuc = endTime;
-				savedEvent.MoTa = (MoTa ?? string.Empty).Trim();
+				var savedEvent = _editingEvent ?? new Event();
+				savedEvent.EventName = EventName.Trim();
+				savedEvent.Location = Location.Trim();
+				savedEvent.StartTime = startTime;
+				savedEvent.EndTime = endTime;
+				savedEvent.Description = (Description ?? string.Empty).Trim();
 
 				string actionText = _editingEvent == null ? "Thêm sự kiện mới" : "Cập nhật sự kiện";
 
 				_dialogService.ShowInfo(
 					$"{actionText} thành công!\n" +
-					$"- Tên: {savedEvent.TenSuKien}\n" +
-					$"- Địa điểm: {savedEvent.DiaDiemToChuc}\n" +
-					$"- Thời gian: {savedEvent.ThoiGianBatDau:HH:mm dd/MM/yyyy} → {savedEvent.ThoiGianKetThuc:HH:mm dd/MM/yyyy}",
+					$"- Tên: {savedEvent.EventName}\n" +
+					$"- Địa điểm: {savedEvent.Location}\n" +
+					$"- Thời gian: {savedEvent.StartTime:HH:mm dd/MM/yyyy} → {savedEvent.EndTime:HH:mm dd/MM/yyyy}",
 					"Thành công");
 
 				_navService.GoBack();

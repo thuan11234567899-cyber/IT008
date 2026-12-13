@@ -91,17 +91,17 @@ namespace DoAn_IT008.Views
 					MainFrame.Navigate(new EventManagementPage(this, _dialogService));
 					break;
 				case "EventDetail":
-					MainFrame.Navigate(new EventDetailPage(parameter as SuKien, this));
+					MainFrame.Navigate(new EventDetailPage(parameter as Event, this));
 					break;
 				case "BuyTicket":
-					var tuple = parameter as (SuKien, LoaiVeSuKien)?;
+					var tuple = parameter as (Event, EventTicketType)?;
 					MainFrame.Navigate(new BuyTicketPage(tuple?.Item1, tuple?.Item2, this, _dialogService));
 					break;
 				case "AddEditEvent":
-					MainFrame.Navigate(new AddEditEventPage(parameter as SuKien, this, _dialogService));
+					MainFrame.Navigate(new AddEditEventPage(parameter as Event, this, _dialogService));
 					break;
 				case "EventTicketManagement":
-					MainFrame.Navigate(new EventTicketManagementPage(parameter as SuKien, this, _dialogService));
+					MainFrame.Navigate(new EventTicketManagementPage(parameter as Event, this, _dialogService));
 					break;
 			}
 		}

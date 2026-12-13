@@ -7,7 +7,7 @@ namespace DoAn_IT008.Views.Pages
 {
 	public partial class EventDetailPage : Page
 	{
-		public EventDetailPage(SuKien? suKien, INavigationService navService)
+		public EventDetailPage(Event? suKien, INavigationService navService)
 		{
 			InitializeComponent();
 			DataContext = new EventDetailViewModel(suKien, navService);

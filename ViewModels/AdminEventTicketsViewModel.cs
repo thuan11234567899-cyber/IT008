@@ -12,22 +12,22 @@ namespace DoAn_IT008.ViewModels
 		private readonly INavigationService _navService;
 		private readonly IDialogService _dialogService;
 
-		public SuKien Event { get; set; }
-		public ObservableCollection<LoaiVeSuKien> TicketTypes { get; set; }
+		public Event Event { get; set; }
+		public ObservableCollection<EventTicketType> TicketTypes { get; set; }
 
-		private LoaiVeSuKien? _editingTicket;
+		private EventTicketType? _editingTicket;
 
 		public string FormTitle => _editingTicket == null
 			? "Thêm hạng vé mới"
-			: $"Chỉnh sửa hạng vé #{_editingTicket.MaVe}";
+			: $"Chỉnh sửa hạng vé #{_editingTicket.TicketId}";
 
 		public string SaveButtonText => _editingTicket == null
 			? "Thêm hạng vé"
 			: "Lưu thay đổi";
 
-		public int TotalTickets => TicketTypes.Sum(t => t.TongSoLuong);
-		public int TotalSold => TicketTypes.Sum(t => t.SoLuongDaBan);
-		public decimal EstimatedRevenue => TicketTypes.Sum(t => t.SoLuongDaBan * t.GiaVe);
+		public int TotalTickets => TicketTypes.Sum(t => t.TotalQuantity);
+		public int TotalSold => TicketTypes.Sum(t => t.SoldQuantity);
+		public decimal EstimatedRevenue => TicketTypes.Sum(t => t.SoldQuantity * t.Price);
 
 		private string _tenHangVe = string.Empty;
 		public string TenHangVe
@@ -70,38 +70,38 @@ namespace DoAn_IT008.ViewModels
 		public ICommand ResetFormCommand { get; }
 
 		public AdminEventTicketsViewModel(
-			SuKien? suKien,
+			Event? suKien,
 			INavigationService navService,
 			IDialogService dialogService)
 		{
 			_navService = navService;
 			_dialogService = dialogService;
 
-			Event = suKien ?? new SuKien
+			Event = suKien ?? new Event
 			{
-				MaSuKien = 202,
-				TenSuKien = "Live Concert: Giai Điệu Tuổi Trẻ UIT 2026"
+				EventId = 202,
+				EventName = "Live Concert: Giai Điệu Tuổi Trẻ UIT 2026"
 			};
 
-			TicketTypes = new ObservableCollection<LoaiVeSuKien>
+			TicketTypes = new ObservableCollection<EventTicketType>
 			{
-				new LoaiVeSuKien { MaVe = 1, MaSuKien = Event.MaSuKien, TenHangVe = "Vé Standard", GiaVe = 150000, TongSoLuong = 200, SoLuongDaBan = 145 },
-				new LoaiVeSuKien { MaVe = 2, MaSuKien = Event.MaSuKien, TenHangVe = "Vé VIP (Hàng đầu)", GiaVe = 350000, TongSoLuong = 50, SoLuongDaBan = 38 },
-				new LoaiVeSuKien { MaVe = 3, MaSuKien = Event.MaSuKien, TenHangVe = "Vé Early Bird", GiaVe = 100000, TongSoLuong = 100, SoLuongDaBan = 100 },
-				new LoaiVeSuKien { MaVe = 4, MaSuKien = Event.MaSuKien, TenHangVe = "Vé Sinh Viên (Mới)", GiaVe = 80000, TongSoLuong = 60, SoLuongDaBan = 0 }
+				new EventTicketType { TicketId = 1, EventId = Event.EventId, TicketTypeName = "Vé Standard", Price = 150000, TotalQuantity = 200, SoldQuantity = 145 },
+				new EventTicketType { TicketId = 2, EventId = Event.EventId, TicketTypeName = "Vé VIP (Hàng đầu)", Price = 350000, TotalQuantity = 50, SoldQuantity = 38 },
+				new EventTicketType { TicketId = 3, EventId = Event.EventId, TicketTypeName = "Vé Early Bird", Price = 100000, TotalQuantity = 100, SoldQuantity = 100 },
+				new EventTicketType { TicketId = 4, EventId = Event.EventId, TicketTypeName = "Vé Sinh Viên (Mới)", Price = 80000, TotalQuantity = 60, SoldQuantity = 0 }
 			};
 
 			GoBackCommand = new RelayCommand(_ => _navService.GoBack());
 
 			StartEditCommand = new RelayCommand(param =>
 			{
-				if (param is LoaiVeSuKien ticket)
+				if (param is EventTicketType ticket)
 					LoadToFormForEdit(ticket);
 			});
 
 			DeleteTicketTypeCommand = new RelayCommand(param =>
 			{
-				if (param is LoaiVeSuKien ticket)
+				if (param is EventTicketType ticket)
 					DeleteTicketType(ticket);
 			});
 
@@ -121,12 +121,12 @@ namespace DoAn_IT008.ViewModels
 			OnPropertyChanged(nameof(EstimatedRevenue));
 		}
 
-		private void LoadToFormForEdit(LoaiVeSuKien ticket)
+		private void LoadToFormForEdit(EventTicketType ticket)
 		{
 			_editingTicket = ticket;
-			TenHangVe = ticket.TenHangVe;
-			GiaVeText = ticket.GiaVe.ToString("0");
-			TongSoLuongText = ticket.TongSoLuong.ToString();
+			TenHangVe = ticket.TicketTypeName;
+			GiaVeText = ticket.Price.ToString("0");
+			TongSoLuongText = ticket.TotalQuantity.ToString();
 			ErrorMessage = string.Empty;
 
 			OnPropertyChanged(nameof(FormTitle));
@@ -162,9 +162,9 @@ namespace DoAn_IT008.ViewModels
 				ErrorMessage = "Tổng số lượng vé phải là số nguyên lớn hơn 0.";
 				return;
 			}
-			if (_editingTicket != null && tongSoLuong < _editingTicket.SoLuongDaBan)
+			if (_editingTicket != null && tongSoLuong < _editingTicket.SoldQuantity)
 			{
-				ErrorMessage = $"Tổng số lượng không được nhỏ hơn số vé đã bán ({_editingTicket.SoLuongDaBan} vé).";
+				ErrorMessage = $"Tổng số lượng không được nhỏ hơn số vé đã bán ({_editingTicket.SoldQuantity} vé).";
 				return;
 			}
 
@@ -172,15 +172,15 @@ namespace DoAn_IT008.ViewModels
 			{
 				if (_editingTicket == null)
 				{
-					long nextId = TicketTypes.Any() ? TicketTypes.Max(t => t.MaVe) + 1 : 1;
-					TicketTypes.Add(new LoaiVeSuKien
+					long nextId = TicketTypes.Any() ? TicketTypes.Max(t => t.TicketId) + 1 : 1;
+					TicketTypes.Add(new EventTicketType
 					{
-						MaVe = nextId,
-						MaSuKien = Event.MaSuKien,
-						TenHangVe = TenHangVe.Trim(),
-						GiaVe = giaVe,
-						TongSoLuong = tongSoLuong,
-						SoLuongDaBan = 0
+						TicketId = nextId,
+						EventId = Event.EventId,
+						TicketTypeName = TenHangVe.Trim(),
+						Price = giaVe,
+						TotalQuantity = tongSoLuong,
+						SoldQuantity = 0
 					});
 				}
 				else
@@ -188,14 +188,14 @@ namespace DoAn_IT008.ViewModels
 					int index = TicketTypes.IndexOf(_editingTicket);
 					if (index >= 0)
 					{
-						TicketTypes[index] = new LoaiVeSuKien
+						TicketTypes[index] = new EventTicketType
 						{
-							MaVe = _editingTicket.MaVe,
-							MaSuKien = _editingTicket.MaSuKien,
-							TenHangVe = TenHangVe.Trim(),
-							GiaVe = giaVe,
-							TongSoLuong = tongSoLuong,
-							SoLuongDaBan = _editingTicket.SoLuongDaBan
+							TicketId = _editingTicket.TicketId,
+							EventId = _editingTicket.EventId,
+							TicketTypeName = TenHangVe.Trim(),
+							Price = giaVe,
+							TotalQuantity = tongSoLuong,
+							SoldQuantity = _editingTicket.SoldQuantity
 						};
 					}
 				}
@@ -209,18 +209,18 @@ namespace DoAn_IT008.ViewModels
 			}
 		}
 
-		private void DeleteTicketType(LoaiVeSuKien ticket)
+		private void DeleteTicketType(EventTicketType ticket)
 		{
-			if (ticket.SoLuongDaBan > 0)
+			if (ticket.SoldQuantity > 0)
 			{
 				_dialogService.ShowWarning(
-					$"Không thể xóa \"{ticket.TenHangVe}\" vì đã có {ticket.SoLuongDaBan} vé được bán.",
+					$"Không thể xóa \"{ticket.TicketTypeName}\" vì đã có {ticket.SoldQuantity} vé được bán.",
 					"Không thể xóa");
 				return;
 			}
 
 			bool confirmed = _dialogService.Confirm(
-				$"Bạn có chắc muốn xóa hạng vé \"{ticket.TenHangVe}\"?",
+				$"Bạn có chắc muốn xóa hạng vé \"{ticket.TicketTypeName}\"?",
 				"Xác nhận xóa");
 
 			if (!confirmed)

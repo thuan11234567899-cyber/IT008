@@ -10,16 +10,16 @@ namespace DoAn_IT008.ViewModels
 {
 	public class HomeEventCardItem
 	{
-		public SuKien Event { get; }
+		public Event Event { get; }
 		public string Category { get; }
 		public string RemainingBadge { get; }
 		public string PriceDisplay { get; }
 
-		public string TenSuKien => Event.TenSuKien;
-		public string DiaDiemToChuc => Event.DiaDiemToChuc;
-		public string ThoiGianDisplay => $"{Event.ThoiGianBatDau:dd/MM/yyyy • HH:mm}";
+		public string EventName => Event.EventName;
+		public string Location => Event.Location;
+		public string TimeDisplay => $"{Event.StartTime:dd/MM/yyyy • HH:mm}";
 
-		public HomeEventCardItem(SuKien ev, string category, int remainingTickets, decimal minPrice)
+		public HomeEventCardItem(Event ev, string category, int remainingTickets, decimal minPrice)
 		{
 			Event = ev;
 			Category = category;
@@ -59,34 +59,34 @@ namespace DoAn_IT008.ViewModels
 
 			_allCards = new List<HomeEventCardItem>
 			{
-				new(new SuKien
+				new(new Event
 				{
-					MaSuKien = 201,
-					TenSuKien = "Đêm nhạc mùa đông",
-					DiaDiemToChuc = "Nhà hát Hòa Bình",
-					ThoiGianBatDau = new DateTime(2026, 12, 20, 19, 30, 0),
-					ThoiGianKetThuc = new DateTime(2026, 12, 20, 22, 30, 0),
-					MoTa = "Đêm nhạc Acoustic ấm áp cuối năm với nhiều nghệ sĩ khách mời."
+					EventId = 201,
+					EventName = "Đêm nhạc mùa đông",
+					Location = "Nhà hát Hòa Bình",
+					StartTime = new DateTime(2026, 12, 20, 19, 30, 0),
+					EndTime = new DateTime(2026, 12, 20, 22, 30, 0),
+					Description = "Đêm nhạc Acoustic ấm áp cuối năm với nhiều nghệ sĩ khách mời."
 				}, "Âm nhạc", 200, 500000),
 
-				new(new SuKien
+				new(new Event
 				{
-					MaSuKien = 202,
-					TenSuKien = "Triển lãm công nghệ",
-					DiaDiemToChuc = "Trung tâm Triển lãm",
-					ThoiGianBatDau = new DateTime(2026, 12, 28, 9, 0, 0),
-					ThoiGianKetThuc = new DateTime(2026, 12, 28, 17, 0, 0),
-					MoTa = "Trải nghiệm các sản phẩm AI, Robotics và phần mềm mới nhất."
+					EventId = 202,
+					EventName = "Triển lãm công nghệ",
+					Location = "Trung tâm Triển lãm",
+					StartTime = new DateTime(2026, 12, 28, 9, 0, 0),
+					EndTime = new DateTime(2026, 12, 28, 17, 0, 0),
+					Description = "Trải nghiệm các sản phẩm AI, Robotics và phần mềm mới nhất."
 				}, "Triển lãm", 500, 150000),
 
-				new(new SuKien
+				new(new Event
 				{
-					MaSuKien = 203,
-					TenSuKien = "Hội thảo khởi nghiệp",
-					DiaDiemToChuc = "Đại học Quốc gia",
-					ThoiGianBatDau = new DateTime(2027, 1, 5, 14, 0, 0),
-					ThoiGianKetThuc = new DateTime(2027, 1, 5, 17, 30, 0),
-					MoTa = "Chia sẻ kinh nghiệm gọi vốn và xây dựng sản phẩm công nghệ cho sinh viên."
+					EventId = 203,
+					EventName = "Hội thảo khởi nghiệp",
+					Location = "Đại học Quốc gia",
+					StartTime = new DateTime(2027, 1, 5, 14, 0, 0),
+					EndTime = new DateTime(2027, 1, 5, 17, 30, 0),
+					Description = "Chia sẻ kinh nghiệm gọi vốn và xây dựng sản phẩm công nghệ cho sinh viên."
 				}, "Hội thảo", 120, 0)
 			};
 
@@ -115,8 +115,8 @@ namespace DoAn_IT008.ViewModels
 			{
 				bool matchCat = _selectedCategory == "Tất cả" || c.Category == _selectedCategory;
 				bool matchKey = string.IsNullOrEmpty(keyword) ||
-					c.TenSuKien.ToLowerInvariant().Contains(keyword) ||
-					c.DiaDiemToChuc.ToLowerInvariant().Contains(keyword);
+					c.EventName.ToLowerInvariant().Contains(keyword) ||
+					c.Location.ToLowerInvariant().Contains(keyword);
 				return matchCat && matchKey;
 			});
 

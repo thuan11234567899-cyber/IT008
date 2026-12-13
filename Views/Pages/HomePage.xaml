@@ -134,19 +134,19 @@
 								</Border>
 
 								<StackPanel Margin="14,12,14,14">
-									<TextBlock Text="{Binding TenSuKien}" FontSize="16" FontWeight="Bold" Foreground="#0F172A"
+									<TextBlock Text="{Binding EventName}" FontSize="16" FontWeight="Bold" Foreground="#0F172A"
                                        TextTrimming="CharacterEllipsis" Margin="0,0,0,8"/>
 
 									<StackPanel Orientation="Horizontal" Margin="0,0,0,5">
 										<TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                            Foreground="#00B982" VerticalAlignment="Center" Margin="0,0,6,0"/>
-										<TextBlock Text="{Binding ThoiGianDisplay}" FontSize="12" Foreground="#64748B"/>
+										<TextBlock Text="{Binding TimeDisplay}" FontSize="12" Foreground="#64748B"/>
 									</StackPanel>
 
 									<StackPanel Orientation="Horizontal" Margin="0,0,0,12">
 										<TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                            Foreground="#00B982" VerticalAlignment="Center" Margin="0,0,6,0"/>
-										<TextBlock Text="{Binding DiaDiemToChuc}" FontSize="12" Foreground="#64748B" TextTrimming="CharacterEllipsis"/>
+										<TextBlock Text="{Binding Location}" FontSize="12" Foreground="#64748B" TextTrimming="CharacterEllipsis"/>
 									</StackPanel>
 
 									<Border Height="1" Background="#F1F5F9" Margin="0,0,0,12"/>

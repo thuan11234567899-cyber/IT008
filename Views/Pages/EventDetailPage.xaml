@@ -175,12 +175,12 @@
 									<!-- Badge Mã sự kiện -->
 									<Border Background="#33FFFFFF" CornerRadius="6" Padding="10,4"
                                             HorizontalAlignment="Left" Margin="0,0,0,12">
-										<TextBlock Text="{Binding Event.MaSuKien, StringFormat='{}MÃ SỰ KIỆN: {0}'}"
+										<TextBlock Text="{Binding Event.EventId, StringFormat='{}MÃ SỰ KIỆN: {0}'}"
                                                    Foreground="#ECFDF5" FontSize="12" FontWeight="SemiBold" />
 									</Border>
 
 									<!-- Tên sự kiện -->
-									<TextBlock Text="{Binding Event.TenSuKien}"
+									<TextBlock Text="{Binding Event.EventName}"
                                                FontSize="24" FontWeight="Bold" Foreground="White"
                                                TextWrapping="Wrap" />
 								</StackPanel>
@@ -208,7 +208,7 @@
 								</Border>
 								<StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center">
 									<TextBlock Text="Thời gian bắt đầu" FontSize="12" Foreground="#64748B" />
-									<TextBlock Text="{Binding Event.ThoiGianBatDau, StringFormat='{}{0:HH:mm} - {0:dd/MM/yyyy}'}"
+									<TextBlock Text="{Binding Event.StartTime, StringFormat='{}{0:HH:mm} - {0:dd/MM/yyyy}'}"
                                                FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,2,0,0" />
 								</StackPanel>
 
@@ -220,7 +220,7 @@
 								</Border>
 								<StackPanel Grid.Row="2" Grid.Column="1" VerticalAlignment="Center">
 									<TextBlock Text="Thời gian kết thúc" FontSize="12" Foreground="#64748B" />
-									<TextBlock Text="{Binding Event.ThoiGianKetThuc, StringFormat='{}{0:HH:mm} - {0:dd/MM/yyyy}'}"
+									<TextBlock Text="{Binding Event.EndTime, StringFormat='{}{0:HH:mm} - {0:dd/MM/yyyy}'}"
                                                FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,2,0,0" />
 								</StackPanel>
 
@@ -232,7 +232,7 @@
 								</Border>
 								<StackPanel Grid.Row="4" Grid.Column="1" VerticalAlignment="Center">
 									<TextBlock Text="Địa điểm tổ chức" FontSize="12" Foreground="#64748B" />
-									<TextBlock Text="{Binding Event.DiaDiemToChuc}"
+									<TextBlock Text="{Binding Event.Location}"
                                                TextWrapping="Wrap"
                                                FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,2,0,0" />
 								</StackPanel>
@@ -246,7 +246,7 @@
 							<TextBlock Text="Giới thiệu sự kiện" FontSize="16" FontWeight="Bold"
                                        Foreground="#0F172A" Margin="0,0,0,10" />
 							<Separator Background="#E2E8F0" Margin="0,0,0,12" />
-							<TextBlock Text="{Binding Event.MoTa}"
+							<TextBlock Text="{Binding Event.Description}"
                                        FontSize="14" Foreground="#334155" LineHeight="22"
                                        TextWrapping="Wrap" />
 						</StackPanel>
@@ -281,25 +281,25 @@
 
 										<!-- Tên hạng vé -->
 										<TextBlock Grid.Row="0" Grid.Column="0"
-                                                   Text="{Binding TenHangVe}"
+                                                   Text="{Binding TicketTypeName}"
                                                    FontSize="14" FontWeight="Bold" Foreground="#0F172A"
                                                    TextWrapping="Wrap" />
 
 										<!-- Giá vé (tự thêm dấu phẩy hàng nghìn) -->
 										<TextBlock Grid.Row="0" Grid.Column="1"
-                                                   Text="{Binding GiaVe, StringFormat='{}{0:N0} đ'}"
+                                                   Text="{Binding Price, StringFormat='{}{0:N0} đ'}"
                                                    FontSize="15" FontWeight="Bold" Foreground="#008F68"
                                                    Margin="10,0,0,0" />
 
 										<!-- Trạng thái vé (tự đổi đỏ khi hết vé bằng DataTrigger) -->
 										<TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
-                                                   Text="{Binding TrangThaiVe}"
+                                                   Text="{Binding TicketStatus}"
                                                    FontSize="12" Margin="0,6,0,0">
 											<TextBlock.Style>
 												<Style TargetType="TextBlock">
 													<Setter Property="Foreground" Value="#047857" />
 													<Style.Triggers>
-														<DataTrigger Binding="{Binding ConVe}" Value="False">
+														<DataTrigger Binding="{Binding IsAvailable}" Value="False">
 															<Setter Property="Foreground" Value="#DC2626" />
 															<Setter Property="FontWeight" Value="SemiBold" />
 														</DataTrigger>

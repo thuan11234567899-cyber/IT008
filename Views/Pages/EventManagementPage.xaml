@@ -163,17 +163,17 @@
                           RowStyle="{StaticResource GridRowStyle}"
                           CellStyle="{StaticResource GridCellStyle}">
 					<DataGrid.Columns>
-						<DataGridTextColumn Header="Mã" Binding="{Binding MaSuKien, StringFormat='#{0}'}" Width="65" />
-						<DataGridTextColumn Header="Tên sự kiện" Binding="{Binding TenSuKien}" Width="1.8*" FontWeight="SemiBold" />
-						<DataGridTextColumn Header="Địa điểm tổ chức" Binding="{Binding DiaDiemToChuc}" Width="1.4*" />
+						<DataGridTextColumn Header="Mã" Binding="{Binding EventId, StringFormat='#{0}'}" Width="65" />
+						<DataGridTextColumn Header="Tên sự kiện" Binding="{Binding EventName}" Width="1.8*" FontWeight="SemiBold" />
+						<DataGridTextColumn Header="Địa điểm tổ chức" Binding="{Binding Location}" Width="1.4*" />
 						<!-- Cột Thời gian (2 dòng: Bắt đầu / Kết thúc) -->
 						<DataGridTemplateColumn Header="Thời gian" Width="155">
 							<DataGridTemplateColumn.CellTemplate>
 								<DataTemplate>
 									<StackPanel VerticalAlignment="Center">
-										<TextBlock Text="{Binding ThoiGianBatDau, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"
+										<TextBlock Text="{Binding StartTime, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"
                                                    FontSize="12.5" FontWeight="SemiBold" Foreground="#0F172A" />
-										<TextBlock Text="{Binding ThoiGianKetThuc, StringFormat='→ {0:dd/MM/yyyy HH:mm}'}"
+										<TextBlock Text="{Binding EndTime, StringFormat='→ {0:dd/MM/yyyy HH:mm}'}"
                                                    FontSize="11.5" Foreground="#64748B" Margin="0,2,0,0" />
 									</StackPanel>
 								</DataTemplate>
@@ -194,7 +194,7 @@
 												</Style.Triggers>
 											</Style>
 										</Border.Style>
-										<TextBlock Text="{Binding TrangThaiText}" FontSize="12" FontWeight="SemiBold">
+										<TextBlock Text="{Binding StatusText}" FontSize="12" FontWeight="SemiBold">
 											<TextBlock.Style>
 												<Style TargetType="TextBlock">
 													<Setter Property="Foreground" Value="#047857" />
