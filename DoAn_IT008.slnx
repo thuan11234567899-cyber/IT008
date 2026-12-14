@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="DoAn_IT008.csproj" />
+  <Project Path="Models/Models.csproj" Id="dab9f9b7-6d96-4a75-9d68-1b3fa6a6a752" />
+  <Project Path="ViewModels/ViewModels.csproj" Id="ee8d4e25-3591-4da5-8906-df53c45a3307" />
 </Solution>

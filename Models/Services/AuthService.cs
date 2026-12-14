@@ -1,37 +1,44 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using DoAn_IT008.Models;
 
-namespace DoAn_IT008.Models
+namespace Models.Services
 {
 	public static class AuthService
 	{
-		// Danh sách tài khoản giả lập trong bộ nhớ
 		private static readonly List<UserAccount> _users = new()
 		{
 			new UserAccount
 			{
+				UserId = 1,
 				Username = "admin",
 				Email = "admin@eventticket.vn",
 				Password = "123",
 				FullName = "Quản trị viên",
-				Role = "Admin"
+				Phone = "0901 234 567",
+				Role = "Admin",
+				IsActive = true,
+				CreatedAt = new DateTime(2026, 10, 10)
 			},
 			new UserAccount
 			{
+				UserId = 2,
 				Username = "user",
 				Email = "user@gmail.com",
 				Password = "123",
 				FullName = "Nguyễn Văn A",
-				Role = "User"
+				Phone = "0912 345 678",
+				Role = "User",
+				IsActive = true,
+				CreatedAt = new DateTime(2026, 10, 15)
 			}
 		};
 
-		// Lưu thông tin tài khoản đang đăng nhập (dùng cho HomePage / Sidebar)
 		public static UserAccount? CurrentUser { get; private set; }
-
-		// Lưu tên đăng nhập nếu người dùng tick "Ghi nhớ đăng nhập"
 		public static string? RememberedUsername { get; set; }
+
+		public static IReadOnlyList<UserAccount> Users => _users;
 
 		public static bool Login(string usernameOrEmail, string password, out string errorMessage)
 		{
@@ -64,7 +71,6 @@ namespace DoAn_IT008.Models
 			return true;
 		}
 
-		// Hàm hỗ trợ sẵn cho RegisterPage dùng chung danh sách này
 		public static bool Register(UserAccount newUser, out string errorMessage)
 		{
 			errorMessage = string.Empty;
@@ -81,9 +87,12 @@ namespace DoAn_IT008.Models
 				return false;
 			}
 
+			newUser.UserId = _users.Any() ? _users.Max(u => u.UserId) + 1 : 1;
 			_users.Add(newUser);
 			return true;
 		}
+
+		public static bool RemoveUser(UserAccount user) => _users.Remove(user);
 
 		public static void Logout()
 		{

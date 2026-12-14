@@ -1,109 +1,170 @@
 ﻿using DoAn_IT008.Models;
+using Models.Services;
 using System;
-using System.Windows;
 using System.Windows.Input;
 
 namespace DoAn_IT008.ViewModels
 {
-    public class MyInfoViewModel : BaseViewModel
-    {
-        private ThongTinNguoiDung _currentUser; // Dữ liệu gốc của người dùng
+	public class MyInfoViewModel : BaseViewModel
+	{
+		private readonly INavigationService _navService;
+		private readonly IDialogService _dialogService;
+		private readonly UserAccount _user;
 
-        private string _hoTen = string.Empty;
-        public string HoTen
-        {
-            get => _hoTen;
-            set
-            {
-                _hoTen = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(TenVietTat)); // Đổi tên thì cập nhật avatar viết tắt
-            }
-        }
+		public Action? ClearPasswordBoxesAction { get; set; }
 
-        private string _email = string.Empty;
-        public string Email
-        {
-            get => _email;
-            set { _email = value; OnPropertyChanged(); }
-        }
+		private string _fullName = string.Empty;
+		public string FullName
+		{
+			get => _fullName;
+			set
+			{
+				if (SetProperty(ref _fullName, value))
+					OnPropertyChanged(nameof(AvatarInitials));
+			}
+		}
+		public string Username { get; private set; } = string.Empty;
+		private string _email = string.Empty;
+		public string Email
+		{
+			get => _email;
+			set => SetProperty(ref _email, value);
+		}
 
-        private string _soDienThoai = string.Empty;
-        public string SoDienThoai
-        {
-            get => _soDienThoai;
-            set { _soDienThoai = value; OnPropertyChanged(); }
-        }
+		private string _phoneNumber = string.Empty;
+		public string PhoneNumber
+		{
+			get => _phoneNumber;
+			set => SetProperty(ref _phoneNumber, value);
+		}
 
-        private DateTime? _ngaySinh;
-        public DateTime? NgaySinh
-        {
-            get => _ngaySinh;
-            set { _ngaySinh = value; OnPropertyChanged(); }
-        }
+		public string RoleName => _user.Role == "Admin" ? "Quản trị viên" : "Thành viên";
+		public int TotalTicketsBought { get; } = 5;
+		public int TotalEventsJoined { get; } = 3;
 
-        private string _diaChi = string.Empty;
-        public string DiaChi
-        {
-            get => _diaChi;
-            set { _diaChi = value; OnPropertyChanged(); }
-        }
+		public string AvatarInitials
+		{
+			get
+			{
+				var source = string.IsNullOrWhiteSpace(FullName) ? (Username ?? "US") : FullName;
+				var parts = source.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+				if (parts.Length == 0) return "US";
+				if (parts.Length == 1)
+					return parts[0].Length >= 2 ? parts[0][..2].ToUpper() : parts[0].ToUpper();
+				return $"{parts[0][0]}{parts[^1][0]}".ToUpper();
+			}
+		}
 
-        public string VaiTro => _currentUser.VaiTro;
+		private bool _isEditing;
+		public bool IsEditing
+		{
+			get => _isEditing;
+			set
+			{
+				if (SetProperty(ref _isEditing, value))
+					OnPropertyChanged(nameof(IsReadOnly));
+			}
+		}
 
-        public string TenVietTat // Lấy 2 chữ cái đầu/cuối làm avatar
-        {
-            get
-            {
-                var parts = HoTen.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length == 0) return "US";
-                if (parts.Length == 1) return parts[0][0].ToString().ToUpper();
-                return $"{parts[0][0]}{parts[^1][0]}".ToUpper();
-            }
-        }
+		public bool IsReadOnly => !IsEditing;
 
-        public ICommand SaveInfoCommand { get; }
-        public ICommand ResetInfoCommand { get; }
+		// Các trường đổi mật khẩu
+		public string CurrentPassword { get; set; } = string.Empty;
+		public string NewPassword { get; set; } = string.Empty;
+		public string ConfirmNewPassword { get; set; } = string.Empty;
 
-        public MyInfoViewModel(ThongTinNguoiDung? user = null)
-        {
-            // Dữ liệu mẫu mặc định nếu chưa truyền vào
-            _currentUser = user ?? new ThongTinNguoiDung
-            {
-                UserId = 1,
-                HoTen = "Nguyễn Văn A",
-                Email = "nguyenvana@example.com",
-                SoDienThoai = "0901234567",
-                NgaySinh = new DateTime(2005, 5, 15),
-                DiaChi = "TP. Hồ Chí Minh",
-                VaiTro = "Thành viên"
-            };
+		public ICommand GoToMyTicketsCommand { get; }
+		public ICommand ToggleEditCommand { get; }
+		public ICommand CancelEditCommand { get; }
+		public ICommand SaveProfileCommand { get; }
+		public ICommand ChangePasswordCommand { get; }
 
-            LoadFromUser(_currentUser);
+		public MyInfoViewModel(INavigationService navService, IDialogService dialogService)
+		{
+			_navService = navService;
+			_dialogService = dialogService;
 
-            SaveInfoCommand = new RelayCommand(_ => SaveInfo(), _ => !string.IsNullOrWhiteSpace(HoTen));
-            ResetInfoCommand = new RelayCommand(_ => LoadFromUser(_currentUser));
-        }
+			_user = AuthService.CurrentUser ?? new UserAccount
+			{
+				UserId = 1,
+				Username = "nguyenvanan",
+				FullName = "Nguyễn Văn An",
+				Email = "an.nguyen@gmail.com",
+				Phone = "0901 234 567",
+				Password = "123",
+				Role = "User"
+			};
 
-        private void LoadFromUser(ThongTinNguoiDung user) // Đổ dữ liệu lên form
-        {
-            HoTen = user.HoTen;
-            Email = user.Email;
-            SoDienThoai = user.SoDienThoai;
-            NgaySinh = user.NgaySinh;
-            DiaChi = user.DiaChi;
-        }
+			LoadFromUser();
 
-        private void SaveInfo() // Lưu thay đổi vào model
-        {
-            _currentUser.HoTen = HoTen.Trim();
-            _currentUser.Email = Email.Trim();
-            _currentUser.SoDienThoai = SoDienThoai.Trim();
-            _currentUser.NgaySinh = NgaySinh;
-            _currentUser.DiaChi = DiaChi.Trim();
+			GoToMyTicketsCommand = new RelayCommand(_ => _navService.NavigateTo("UserTickets"));
+			ToggleEditCommand = new RelayCommand(_ => IsEditing = !IsEditing);
+			CancelEditCommand = new RelayCommand(_ =>
+			{
+				LoadFromUser();
+				IsEditing = false;
+			});
+			SaveProfileCommand = new RelayCommand(_ => SaveProfile());
+			ChangePasswordCommand = new RelayCommand(_ => ChangePassword());
+		}
 
-            MessageBox.Show("Cập nhật thông tin cá nhân thành công!", "Thông báo",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-    }
+		private void LoadFromUser()
+		{
+			FullName = _user.FullName ?? string.Empty;
+			Email = _user.Email ?? string.Empty;
+			PhoneNumber = _user.Phone ?? string.Empty;
+			Username = _user.Username ?? string.Empty;
+		}
+
+		private void SaveProfile()
+		{
+			if (string.IsNullOrWhiteSpace(FullName))
+			{
+				_dialogService.ShowWarning("Họ và tên không được để trống.");
+				return;
+			}
+
+			_user.FullName = FullName.Trim();
+			_user.Email = Email.Trim();
+			_user.Phone = PhoneNumber.Trim();
+			IsEditing = false;
+
+			_dialogService.ShowInfo("Cập nhật thông tin tài khoản thành công!");
+		}
+
+		private void ChangePassword()
+		{
+			if (string.IsNullOrWhiteSpace(CurrentPassword) ||
+				string.IsNullOrWhiteSpace(NewPassword) ||
+				string.IsNullOrWhiteSpace(ConfirmNewPassword))
+			{
+				_dialogService.ShowWarning("Vui lòng nhập đầy đủ các trường mật khẩu.");
+				return;
+			}
+
+			if (CurrentPassword != _user.Password)
+			{
+				_dialogService.ShowError("Mật khẩu hiện tại không chính xác.");
+				return;
+			}
+
+			if (NewPassword.Length < 6)
+			{
+				_dialogService.ShowWarning("Mật khẩu mới phải có tối thiểu 6 ký tự.");
+				return;
+			}
+
+			if (NewPassword != ConfirmNewPassword)
+			{
+				_dialogService.ShowError("Xác nhận mật khẩu mới không khớp.");
+				return;
+			}
+
+			_user.Password = NewPassword;
+			CurrentPassword = NewPassword = ConfirmNewPassword = string.Empty;
+			ClearPasswordBoxesAction?.Invoke();
+
+			_dialogService.ShowInfo("Đổi mật khẩu thành công!");
+		}
+	}
 }

@@ -1,21 +1,19 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DoAn_IT008.Models
 {
 	public class UserAccount
 	{
-		string _username = string.Empty;
-		string _email = string.Empty;
-		string _password = string.Empty;
-		string _fullName = string.Empty;
-		string _role = string.Empty;
-
-		public string Username { get => _username; set => _username = value; }
-		public string Email { get => _email; set => _email = value; }
-		public string Password { get => _password; set => _password = value; }
-		public string FullName { get => _fullName; set => _fullName = value; }
-		public string Role { get => _role; set => _role = value; }
+		public long UserId { get; set; }
+		public string Username { get; set; } = string.Empty;
+		public string Email { get; set; } = string.Empty;
+		public string Password { get; set; } = string.Empty;
+		public string FullName { get; set; } = string.Empty;
+		public string Phone { get; set; } = string.Empty;
+		public DateTime? DateOfBirth { get; set; }
+		public string Address { get; set; } = string.Empty;
+		public string Role { get; set; } = "User";
+		public bool IsActive { get; set; } = true;
+		public DateTime CreatedAt { get; set; } = DateTime.Now;
 	}
 }

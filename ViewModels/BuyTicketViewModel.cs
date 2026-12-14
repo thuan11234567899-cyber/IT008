@@ -1,174 +1,165 @@
 ﻿using DoAn_IT008.Models;
+using Models.Services;
 using System;
 using System.Collections.ObjectModel;
-using System.Net.Sockets;
-using System.Windows;
+using System.Linq;
 using System.Windows.Input;
 
 namespace DoAn_IT008.ViewModels
 {
-    public class PaymentMethodOption
-    {
-        public string Name { get; set; }
-        public string Description { get; set; }
-        public string Icon { get; set; }
-    }
-    public  class BuyTicketViewModel : BaseViewModel
-    {
+	public class PaymentMethodOption
+	{
+		public string Name { get; set; } = string.Empty;
+		public string Description { get; set; } = string.Empty;
+		public string Icon { get; set; } = string.Empty;
+	}
 
-        // phương thức thanh toán
-       
+	public class BuyTicketViewModel : BaseViewModel
+	{
+		private readonly INavigationService _navService;
+		private readonly IDialogService _dialogService;
 
-        public SuKien Event { get; set; }
-        public LoaiVeSuKien TicketType { get; set; }
+		public Event Event { get; set; }
+		public EventTicketType TicketType { get; set; }
 
-        private int _quantity = 1;
-        public int Quantity
-        {
-            get => _quantity;
-            set
-            {
-                _quantity = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(TongTien));
-            }
-        }
+		private int _quantity = 1;
+		public int Quantity
+		{
+			get => _quantity;
+			set
+			{
+				if (SetProperty(ref _quantity, value))
+				{
+					OnPropertyChanged(nameof(TotalAmount));
+					((RelayCommand)DecreaseQuantityCommand).RaiseCanExecuteChanged();
+					((RelayCommand)IncreaseQuantityCommand).RaiseCanExecuteChanged();
+					((RelayCommand)ConfirmPurchaseCommand).RaiseCanExecuteChanged();
+				}
+			}
+		}
 
-        // thuộc tính tự tính theo Quantity * GiaVe
-        public decimal TongTien => TicketType != null ? Quantity * TicketType.GiaVe : 0;
+		public decimal TotalAmount => TicketType != null ? Quantity * TicketType.Price : 0;
 
-        // danh sách phương thức thanh toán
-        public ObservableCollection<PaymentMethodOption> PaymentMethods { get; set; }
+		public ObservableCollection<PaymentMethodOption> PaymentMethods { get; set; }
 
-        private PaymentMethodOption _selectedPaymentMethod;
-        public PaymentMethodOption SelectedPaymentMethod
-        {
-            get => _selectedPaymentMethod;
-            set
-            {
-                _selectedPaymentMethod = value;
-                OnPropertyChanged();
-            }
-        }
+		private PaymentMethodOption _selectedPaymentMethod;
+		public PaymentMethodOption SelectedPaymentMethod
+		{
+			get => _selectedPaymentMethod;
+			set
+			{
+				if (SetProperty(ref _selectedPaymentMethod, value))
+				{
+					((RelayCommand)ConfirmPurchaseCommand).RaiseCanExecuteChanged();
+				}
+			}
+		}
 
-        public ICommand GoBackCommand { get; }
-        public ICommand IncreaseQuantityCommand { get; }
-        public ICommand DecreaseQuantityCommand { get; }
-        public ICommand ConfirmPurchaseCommand { get; }
+		public ICommand GoBackCommand { get; }
+		public ICommand IncreaseQuantityCommand { get; }
+		public ICommand DecreaseQuantityCommand { get; }
+		public ICommand ConfirmPurchaseCommand { get; }
 
-        public BuyTicketViewModel(SuKien suKien = null, LoaiVeSuKien ticketType = null)
-        {
-            Event = suKien ?? new SuKien
-            {
-                MaSuKien = 202,
-                TenSuKien = "Live Concert: Giai Điệu Tuổi Trẻ UIT 2026",
-                DiaDiemToChuc = "Sân khấu ngoài trời - Đại học CNTT, TP. Thủ Đức",
-                ThoiGianBatDau = new DateTime(2026, 12, 25, 19, 0, 0)
-            };
+		public BuyTicketViewModel(
+			Event? suKien,
+			EventTicketType? ticketType,
+			INavigationService navService,
+			IDialogService dialogService)
+		{
+			_navService = navService;
+			_dialogService = dialogService;
 
-            TicketType = ticketType ?? new LoaiVeSuKien
-            {
-                MaVe = 2,
-                MaSuKien = 202,
-                TenHangVe = "Vé VIP (Hàng đầu)",
-                GiaVe = 350000,
-                TongSoLuong = 50,
-                SoLuongDaBan = 46
-            };
+			Event = suKien ?? new Event
+			{
+				EventId = 202,
+				EventName = "Live Concert: Giai Điệu Tuổi Trẻ UIT 2026",
+				Location = "Sân khấu ngoài trời - Đại học CNTT, TP. Thủ Đức",
+				StartTime = new DateTime(2026, 12, 25, 19, 0, 0)
+			};
 
-            PaymentMethods = new ObservableCollection<PaymentMethodOption>
-            {
-                new PaymentMethodOption { Name = "Chuyển khoản ngân hàng", Description = "Quét mã VietQR xác nhận tự động", Icon = "\uE8C7" },
-                new PaymentMethodOption { Name = "Ví điện tử MoMo", Description = "Thanh toán nhanh qua ứng dụng MoMo", Icon = "\uE8EA" },
-                new PaymentMethodOption { Name = "VNPay / Thẻ ATM", Description = "Hỗ trợ thẻ nội địa và quốc tế", Icon = "\uE774" },
-                new PaymentMethodOption { Name = "Tiền mặt tại quầy", Description = "Thanh toán trực tiếp tại bàn check-in", Icon = "\uE719" }
-            };
-            SelectedPaymentMethod = PaymentMethods.First();
+			TicketType = ticketType ?? new EventTicketType
+			{
+				TicketId = 2,
+				EventId = 202,
+				TicketTypeName = "Vé VIP (Hàng đầu)",
+				Price = 350000,
+				TotalQuantity = 50,
+				SoldQuantity = 46
+			};
 
-            GoBackCommand = new RelayCommand(_ =>
-            {
-                MessageBox.Show("Quay lại màn hình Thông tin sự kiện");
-            });
+			PaymentMethods = new ObservableCollection<PaymentMethodOption>
+			{
+				new PaymentMethodOption { Name = "Chuyển khoản ngân hàng", Description = "Quét mã VietQR xác nhận tự động", Icon = "\uE8C7" },
+				new PaymentMethodOption { Name = "Ví điện tử MoMo", Description = "Thanh toán nhanh qua ứng dụng MoMo", Icon = "\uE8EA" },
+				new PaymentMethodOption { Name = "VNPay / Thẻ ATM", Description = "Hỗ trợ thẻ nội địa và quốc tế", Icon = "\uE774" },
+				new PaymentMethodOption { Name = "Tiền mặt tại quầy", Description = "Thanh toán trực tiếp tại bàn check-in", Icon = "\uE719" }
+			};
+			_selectedPaymentMethod = PaymentMethods.First();
 
-            // chỉ cho bấm '-' khi số lượng lớn hơn 1
-            DecreaseQuantityCommand = new RelayCommand(
-                execute: _ => Quantity--,
-                canExecute: _ => Quantity > 1
-            );
+			GoBackCommand = new RelayCommand(_ => _navService.GoBack());
 
-            // chỉ cho bấm '+' khi số lượng < số lượng vé còn lại
-            IncreaseQuantityCommand = new RelayCommand(
-                execute: _ => Quantity++,
-                canExecute: _ => TicketType != null && Quantity < TicketType.SoLuongConLai
-                );
+			DecreaseQuantityCommand = new RelayCommand(
+				execute: _ => Quantity--,
+				canExecute: _ => Quantity > 1);
 
-            ConfirmPurchaseCommand = new RelayCommand(
-                    execute: _ => ConfirmPurchase(),
-                    canExecute: _ => TicketType != null
-                                && SelectedPaymentMethod != null
-                                && TicketType.SoLuongConLai > 0
-                                && Quantity >=1
-                                && Quantity <= TicketType.SoLuongConLai
-                );
-        }
-        private void ConfirmPurchase()
-        {
-            if (TicketType == null || SelectedPaymentMethod == null)
-                return;
+			IncreaseQuantityCommand = new RelayCommand(
+				execute: _ => Quantity++,
+				canExecute: _ => TicketType != null && Quantity < TicketType.RemainingQuantity);
 
-            var confirm = MessageBox.Show(
-                $"Xác nhận đặt {Quantity} vé [{TicketType.TenHangVe}]?\n" +
-                $"Phương thức: {SelectedPaymentMethod.Name}\n" +
-                $"Tổng tiền: {TongTien:N0} đ",
-                "Xác nhận thanh toán",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
+			ConfirmPurchaseCommand = new RelayCommand(
+				execute: _ => ConfirmPurchase(),
+				canExecute: _ => TicketType != null
+							&& SelectedPaymentMethod != null
+							&& TicketType.RemainingQuantity > 0
+							&& Quantity >= 1
+							&& Quantity <= TicketType.RemainingQuantity);
+		}
 
-            if (confirm != MessageBoxResult.Yes)
-                return;
-            try
-            {
-                var order = new ChiTietDatVe
-                {
-                    User_id = 1,
-                    MaVe = TicketType.MaVe,
-                    PhuongThucTT = SelectedPaymentMethod.Name,
-                    NgayDatVe = DateTime.Now,
-                    TongTien = TongTien,
-                    TrangThai = SelectedPaymentMethod.Name == " Tiền mặt tại quầy" ? "Chờ Thanh Toán" : "Đã Thanh Toán"
-                };
+		private void ConfirmPurchase()
+		{
+			if (TicketType == null || SelectedPaymentMethod == null)
+				return;
 
-                // cập nhật số lượng đã bán
-                TicketType.SoLuongDaBan += Quantity;
-                OnPropertyChanged(nameof(TicketType)); // cập nhật trên UI
+			bool confirmed = _dialogService.Confirm(
+				$"Xác nhận đặt {Quantity} vé [{TicketType.TicketTypeName}]?\n" +
+				$"Phương thức: {SelectedPaymentMethod.Name}\n" +
+				$"Tổng tiền: {TotalAmount:N0} đ",
+				"Xác nhận thanh toán");
 
-                MessageBox.Show(
-                    $"Đặt vé thành công!\n" +
-                    $"- Hạng vé: {TicketType.TenHangVe} (x{Quantity})\n" +
-                    $"- Phương thức: {order.PhuongThucTT}\n" +
-                    $"- Tổng tiền: {order.TongTien:N0} đ\n" +
-                    $"- Trạng thái: {order.TrangThai}\n" +
-                    $"- Thời gian đặt: {order.NgayDatVe:HH:mm dd/MM/yyyy}",
-                    "Thành công",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+			if (!confirmed)
+				return;
 
-                // Reset số lượng về 1 (nếu còn vé)
-                Quantity = TicketType.SoLuongConLai > 0 ? 1 : 0;
+			try
+			{
+				var order = new BookingDetail
+				{
+					UserId = AuthService.CurrentUser?.UserId ?? 0,
+					TicketId = TicketType.TicketId,
+					Quantity = Quantity,
+					PaymentMethod = SelectedPaymentMethod.Name,
+					BookingDate = DateTime.Now,
+					TotalAmount = TotalAmount,
+					Status = SelectedPaymentMethod.Name == "Tiền mặt tại quầy" ? "Chờ Thanh Toán" : "Đã Thanh Toán"
+				};
 
+				TicketType.SoldQuantity += Quantity;
+				OnPropertyChanged(nameof(TicketType));
 
-            }
-            catch(Exception ex)
-            {
-                MessageBox.Show($"Có lỗi xảy ra khi đặt vé: {ex.Message}",
-                    "Lỗi thanh toán",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
+				_dialogService.ShowInfo(
+					$"Đặt vé thành công!\n" +
+					$"- Hạng vé: {TicketType.TicketTypeName} (x{Quantity})\n" +
+					$"- Phương thức: {order.PaymentMethod}\n" +
+					$"- Tổng tiền: {order.TotalAmount:N0} đ\n" +
+					$"- Trạng thái: {order.Status}\n" +
+					$"- Thời gian đặt: {order.BookingDate:HH:mm dd/MM/yyyy}",
+					"Thành công");
 
-          
-
-            
-        }
-    }
+				Quantity = TicketType.RemainingQuantity > 0 ? 1 : 0;
+			}
+			catch (Exception ex)
+			{
+				_dialogService.ShowError($"Có lỗi xảy ra khi đặt vé: {ex.Message}", "Lỗi thanh toán");
+			}
+		}
+	}
 }

@@ -58,18 +58,22 @@
 
 					<StackPanel Grid.Column="0">
 						<TextBlock Text="Họ và tên" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
-						<TextBox x:Name="TxtFullName" Style="{StaticResource AuthTextBox}" KeyDown="Input_KeyDown" />
+						<TextBox Style="{StaticResource AuthTextBox}"
+                 Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}" />
 					</StackPanel>
 
 					<StackPanel Grid.Column="2">
 						<TextBlock Text="Tên đăng nhập" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
-						<TextBox x:Name="TxtUsername" Style="{StaticResource AuthTextBox}" KeyDown="Input_KeyDown" />
+						<TextBox Style="{StaticResource AuthTextBox}"
+                 Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
 					</StackPanel>
 				</Grid>
 
 				<!-- Email -->
 				<TextBlock Text="Email" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
-				<TextBox x:Name="TxtEmail" Style="{StaticResource AuthTextBox}" KeyDown="Input_KeyDown" Margin="0,0,0,14" />
+				<TextBox Style="{StaticResource AuthTextBox}"
+						 Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
+						 Margin="0,0,0,14" />	
 
 				<!-- Mật khẩu & Nhập lại -->
 				<Grid Margin="0,0,0,16">
@@ -81,44 +85,50 @@
 
 					<StackPanel Grid.Column="0">
 						<TextBlock Text="Mật khẩu" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
-						<PasswordBox x:Name="PwdPassword" Style="{StaticResource AuthPasswordBox}" KeyDown="Input_KeyDown" />
+						<PasswordBox x:Name="PwdPassword" Style="{StaticResource AuthPasswordBox}"
+                     PasswordChanged="PwdPassword_PasswordChanged" />
 					</StackPanel>
 
 					<StackPanel Grid.Column="2">
 						<TextBlock Text="Nhập lại mật khẩu" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6" />
-						<PasswordBox x:Name="PwdConfirm" Style="{StaticResource AuthPasswordBox}" KeyDown="Input_KeyDown" />
+						<PasswordBox x:Name="PwdConfirm" Style="{StaticResource AuthPasswordBox}"
+                     PasswordChanged="PwdConfirm_PasswordChanged" />
 					</StackPanel>
 				</Grid>
 
 				<!-- Điều khoản -->
-				<CheckBox x:Name="ChkAgreeTerms"
-                          Content="Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật"
-                          Foreground="#475569"
-                          FontSize="12.5"
-                          Margin="0,0,0,16" />
+				<CheckBox Content="Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật"
+						  IsChecked="{Binding AgreeTerms}"
+						  Foreground="#475569"
+						  FontSize="12.5"
+						  Margin="0,0,0,16" />
 
 				<!-- Thông báo lỗi -->
-				<TextBlock x:Name="TxtError"
-                           Foreground="#DC2626"
-                           FontSize="13"
-                           TextWrapping="Wrap"
-                           Visibility="Collapsed"
-                           Margin="0,0,0,14" />
+				<TextBlock Text="{Binding ErrorMessage}"
+						   Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"
+						   Foreground="#DC2626"
+						   FontSize="13"
+						   TextWrapping="Wrap"
+						   Margin="0,0,0,14" />
 
 				<!-- Nút Đăng ký -->
 				<Button Content="Đăng ký tài khoản"
-                        Style="{StaticResource PrimaryAuthButton}"
-                        Click="BtnRegister_Click" />
+						IsDefault="True"
+						Style="{StaticResource PrimaryAuthButton}"
+						Command="{Binding RegisterCommand}" />
 
 				<!-- Chuyển sang Đăng nhập -->
 				<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
 					<TextBlock Text="Đã có tài khoản? " Foreground="#64748B" FontSize="13.5" />
 					<TextBlock Text="Đăng nhập"
-                               Foreground="#008F64"
-                               FontSize="13.5"
-                               FontWeight="SemiBold"
-                               Cursor="Hand"
-                               MouseLeftButtonDown="TxtLogin_Click" />
+							   Foreground="#008F64"
+							   FontSize="13.5"
+							   FontWeight="SemiBold"
+							   Cursor="Hand">
+						<TextBlock.InputBindings>
+							<MouseBinding MouseAction="LeftClick" Command="{Binding NavigateToLoginCommand}" />
+						</TextBlock.InputBindings>
+					</TextBlock>
 				</StackPanel>
 			</StackPanel>
 		</Border>
