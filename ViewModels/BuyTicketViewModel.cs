@@ -131,31 +131,40 @@ namespace DoAn_IT008.ViewModels
 
 			try
 			{
-				var order = new BookingDetail
+				int purchasedQty = Quantity;
+				long currentUserId = AuthService.CurrentUser?.UserId ?? 0;
+
+				bool success = BookingService.CreateBooking(
+					currentUserId,
+					TicketType.TicketId,
+					purchasedQty,
+					SelectedPaymentMethod.Name,
+					out BookingDetail? order,
+					out string error
+					);
+
+				if ( !success || order == null)
 				{
-					UserId = AuthService.CurrentUser?.UserId ?? 0,
-					TicketId = TicketType.TicketId,
-					Quantity = Quantity,
-					PaymentMethod = SelectedPaymentMethod.Name,
-					BookingDate = DateTime.Now,
-					TotalAmount = TotalAmount,
-					Status = SelectedPaymentMethod.Name == "Tiền mặt tại quầy" ? "Chờ Thanh Toán" : "Đã Thanh Toán"
-				};
+					_dialogService.ShowWarning(error, "Không thể đặt vé");
+					return;
+				}
 
-				TicketType.SoldQuantity += Quantity;
+
 				OnPropertyChanged(nameof(TicketType));
+                Quantity = TicketType.RemainingQuantity > 0 ? 1 : 0;
 
-				_dialogService.ShowInfo(
-					$"Đặt vé thành công!\n" +
-					$"- Hạng vé: {TicketType.TicketTypeName} (x{Quantity})\n" +
-					$"- Phương thức: {order.PaymentMethod}\n" +
-					$"- Tổng tiền: {order.TotalAmount:N0} đ\n" +
-					$"- Trạng thái: {order.Status}\n" +
-					$"- Thời gian đặt: {order.BookingDate:HH:mm dd/MM/yyyy}",
-					"Thành công");
+                _dialogService.ShowInfo(
+                    $"Đặt vé thành công! (Mã đơn: #ĐV-{order.BookingId})\n" +
+                    $"- Hạng vé: {TicketType.TicketTypeName} (x{purchasedQty})\n" +
+                    $"- Phương thức: {order.PaymentMethod}\n" +
+                    $"- Tổng tiền: {order.TotalAmount:N0} đ\n" +
+                    $"- Trạng thái: {order.Status}\n" +
+                    $"- Thời gian đặt: {order.BookingDate:HH:mm dd/MM/yyyy}",
+                    "Thành công");
 
-				Quantity = TicketType.RemainingQuantity > 0 ? 1 : 0;
-			}
+
+
+            }
 			catch (Exception ex)
 			{
 				_dialogService.ShowError($"Có lỗi xảy ra khi đặt vé: {ex.Message}", "Lỗi thanh toán");

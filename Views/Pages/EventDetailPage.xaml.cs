@@ -7,10 +7,14 @@ namespace DoAn_IT008.Views.Pages
 {
 	public partial class EventDetailPage : Page
 	{
+		private readonly EventDetailViewModel _viewModel;
 		public EventDetailPage(Event? suKien, INavigationService navService)
 		{
 			InitializeComponent();
-			DataContext = new EventDetailViewModel(suKien, navService);
+			_viewModel = new EventDetailViewModel(suKien, navService);
+			DataContext = _viewModel;
+
+			Loaded += (_, _) => _viewModel.LoadData();
 		}
 	}
 }

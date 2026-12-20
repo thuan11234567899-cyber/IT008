@@ -177,11 +177,7 @@
 				<!-- CỘT PHẢI: TÓM TẮT THANH TOÁN -->
 				<Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="22,20" VerticalAlignment="Top">
 					<StackPanel>
-						<DockPanel Margin="0,0,0,10">
-							<TextBlock Text="Thanh Toán" Foreground="#64748B" FontSize="13"/>
-							<TextBlock Text="{Binding SelectedPaymentMethod.Name}" DockPanel.Dock="Right" HorizontalAlignment="Right"
-                                       FontWeight="SemiBold" Foreground="#0F172A" FontSize="13"/>
-						</DockPanel>
+						
 
 						<TextBlock Text="Tóm tắt đơn hàng" FontSize="16" FontWeight="Bold"
                                    Foreground="#0F172A" Margin="0,0,0,14" />
@@ -205,8 +201,14 @@
                                        DockPanel.Dock="Right" HorizontalAlignment="Right"
                                        FontWeight="SemiBold" Foreground="#0F172A" FontSize="13" />
 						</DockPanel>
+                        
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="Thanh Toán" Foreground="#64748B" FontSize="13"/>
+                            <TextBlock Text="{Binding SelectedPaymentMethod.Name}" DockPanel.Dock="Right" HorizontalAlignment="Right"
+									   FontWeight="SemiBold" Foreground="#0F172A" FontSize="13"/>
+                        </DockPanel>
 
-						<Separator Background="#E2E8F0" Margin="0,6,0,14" />
+                        <Separator Background="#E2E8F0" Margin="0,6,0,14" />
 
 						<DockPanel Margin="0,0,0,18">
 							<TextBlock Text="Tổng thanh toán" FontSize="15" FontWeight="Bold"

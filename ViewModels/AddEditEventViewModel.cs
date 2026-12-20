@@ -187,6 +187,15 @@ namespace DoAn_IT008.ViewModels
 				savedEvent.EndTime = endTime;
 				savedEvent.Description = (Description ?? string.Empty).Trim();
 
+				if(_editingEvent == null)
+				{
+					EventService.AddEvent(savedEvent);
+				}
+				else 
+				{
+					EventService.UpdateEvent(savedEvent);
+				}
+
 				string actionText = _editingEvent == null ? "Thêm sự kiện mới" : "Cập nhật sự kiện";
 
 				_dialogService.ShowInfo(

@@ -10,7 +10,7 @@ namespace DoAn_IT008.ViewModels
 {
 	public class AdminEventsViewModel : BaseViewModel
 	{
-		private readonly List<Event> _allEvents;
+		private List<Event> _allEvents = new();
 		private readonly INavigationService _navService;
 		private readonly IDialogService _dialogService;
 
@@ -58,48 +58,7 @@ namespace DoAn_IT008.ViewModels
 		{
 			_navService = navService;
 			_dialogService = dialogService;
-
-			_allEvents = new List<Event>
-			{
-				new Event
-				{
-					EventId = 201,
-					EventName = "Đêm Nhạc Acoustic Mùa Đông 2026",
-					Location = "Hội trường A - Đại học CNTT (UIT)",
-					StartTime = new DateTime(2026, 12, 20, 18, 30, 0),
-					EndTime = new DateTime(2026, 12, 20, 22, 0, 0),
-					Description = "Chương trình giao lưu âm nhạc Acoustic cuối năm."
-				},
-				new Event
-				{
-					EventId = 202,
-					EventName = "Live Concert: Giai Điệu Tuổi Trẻ UIT 2026",
-					Location = "Sân khấu ngoài trời - Khu đô thị ĐHQG",
-					StartTime = new DateTime(2026, 12, 25, 19, 0, 0),
-					EndTime = new DateTime(2026, 12, 25, 22, 30, 0),
-					Description = "Đêm nhạc kết nối sinh viên toàn ĐHQG TP.HCM."
-				},
-				new Event
-				{
-					EventId = 198,
-					EventName = "Workshop Lập Trình WPF & MVVM Thực Chiến",
-					Location = "Phòng E3.2 - Trường ĐH CNTT",
-					StartTime = new DateTime(2026, 11, 15, 8, 0, 0),
-					EndTime = new DateTime(2026, 11, 15, 11, 30, 0),
-					Description = "Hướng dẫn kiến trúc MVVM cho đồ án IT008."
-				},
-				new Event
-				{
-					EventId = 205,
-					EventName = "Giải Chạy Bộ Sinh Viên UIT Run 2027",
-					Location = "Công viên Hồ Đá - TP. Thủ Đức",
-					StartTime = new DateTime(2027, 1, 10, 6, 0, 0),
-					EndTime = new DateTime(2027, 1, 10, 10, 0, 0),
-					Description = "Giải chạy bộ gây quỹ học bổng sinh viên vượt khó."
-				}
-			};
-
-			FilteredEvents = new ObservableCollection<Event>(_allEvents);
+			FilteredEvents = new ObservableCollection<Event>();
 
 			AddEventCommand = new RelayCommand(_ => _navService.NavigateTo("AddEditEvent", null));
 
@@ -120,8 +79,20 @@ namespace DoAn_IT008.ViewModels
 				if (param is Event ev)
 					DeleteEvent(ev);
 			});
+
+			LoadData();
 		}
 
+		// Hiển thị màn hình
+		public void LoadData()
+		{
+			_allEvents = EventService.GetAllEvents();
+			ApplyFilter();
+
+			OnPropertyChanged(nameof(TotalEvents));
+			OnPropertyChanged(nameof(UpcomingEvents));
+			OnPropertyChanged(nameof(EndedEvents));
+		}
 		private void ApplyFilter()
 		{
 			string keyword = (SearchText ?? string.Empty).Trim().ToLowerInvariant();
@@ -156,12 +127,12 @@ namespace DoAn_IT008.ViewModels
 
 			try
 			{
-				_allEvents.Remove(ev);
-				FilteredEvents.Remove(ev);
-
-				OnPropertyChanged(nameof(TotalEvents));
-				OnPropertyChanged(nameof(UpcomingEvents));
-				OnPropertyChanged(nameof(EndedEvents));
+				if(!EventService.DeleteEvent(ev.EventId, out string error))
+				{
+					_dialogService.ShowWarning(error, "Không thể xóa");
+					return;
+				}
+				LoadData();
 			}
 			catch (Exception ex)
 			{

@@ -6,10 +6,16 @@ namespace DoAn_IT008.Views.Pages
 {
 	public partial class EventManagementPage : Page
 	{
+		private readonly AdminEventsViewModel _viewModel;
 		public EventManagementPage(INavigationService navService, IDialogService dialogService)
 		{
 			InitializeComponent();
-			DataContext = new AdminEventsViewModel(navService, dialogService);
+			_viewModel = new AdminEventsViewModel(navService, dialogService);
+			DataContext = _viewModel;
+
+
+			// Load lại bảng
+			Loaded += (_, _) => _viewModel.LoadData();
 		}
 	}
 }

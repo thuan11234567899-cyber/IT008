@@ -10,6 +10,7 @@ namespace DoAn_IT008.ViewModels
 	public class EventDetailViewModel : BaseViewModel
 	{
 		private readonly INavigationService _navService;
+		private readonly long _eventId;
 
 		private Event _event = null!;
 		public Event Event
@@ -18,7 +19,7 @@ namespace DoAn_IT008.ViewModels
 			set => SetProperty(ref _event, value);
 		}
 
-		public ObservableCollection<EventTicketType> TicketTypes { get; set; }
+		public ObservableCollection<EventTicketType> TicketTypes { get; } = new();
 
 		private EventTicketType? _selectedTicketType;
 		public EventTicketType? SelectedTicketType
@@ -49,22 +50,8 @@ namespace DoAn_IT008.ViewModels
 			_navService = navService;
 			IsAdmin = AuthService.CurrentUser?.Role == "Admin";
 
-			Event = suKien ?? new Event
-			{
-				EventId = 202,
-				EventName = "Live Concert: Giai Điệu Tuổi Trẻ UIT 2026",
-				Location = "Sân khấu ngoài trời - Đại học CNTT, TP. Thủ Đức",
-				StartTime = new DateTime(2026, 12, 25, 19, 0, 0),
-				EndTime = new DateTime(2026, 12, 25, 22, 30, 0),
-				Description = "Đêm nhạc kết nối sinh viên toàn khu đô thị Đại học Quốc gia với sự góp mặt của các CLB âm nhạc và khách mời đặc biệt."
-			};
-
-			TicketTypes = new ObservableCollection<EventTicketType>
-			{
-				new EventTicketType { TicketId = 1, EventId = Event.EventId, TicketTypeName = "Vé Standard", Price = 150000, TotalQuantity = 200, SoldQuantity = 145 },
-				new EventTicketType { TicketId = 2, EventId = Event.EventId, TicketTypeName = "Vé VIP (Hàng đầu)", Price = 350000, TotalQuantity = 50, SoldQuantity = 38 },
-				new EventTicketType { TicketId = 3, EventId = Event.EventId, TicketTypeName = "Vé Early Bird", Price = 100000, TotalQuantity = 100, SoldQuantity = 100 }
-			};
+			Event = suKien ?? EventService.GetAllEvents().FirstOrDefault() ?? new Event();
+			_eventId = Event.EventId;
 
 			GoBackCommand = new RelayCommand(_ => _navService.GoBack());
 
@@ -79,7 +66,23 @@ namespace DoAn_IT008.ViewModels
 			ManageTicketsCommand = new RelayCommand(_ =>
 				_navService.NavigateTo("EventTicketManagement", Event));
 
-			SelectedTicketType = TicketTypes.FirstOrDefault(v => v.IsAvailable);
+			LoadData();
+		}
+
+		public void LoadData()
+		{
+			var latestEvent = EventService.GetEventById(_eventId);
+			if (latestEvent != null)
+				Event = latestEvent;
+			long? previousSelectedId = SelectedTicketType?.TicketId;
+
+			TicketTypes.Clear();
+			List<EventTicketType> items = EventService.GetTicketTypesByEvent(_eventId);
+			foreach (var item in items)
+				TicketTypes.Add(item);
+
+			SelectedTicketType = TicketTypes.FirstOrDefault(v => v.TicketId == previousSelectedId && v.IsAvailable)
+				?? TicketTypes.FirstOrDefault(v => v.IsAvailable);
 		}
 	}
 }
