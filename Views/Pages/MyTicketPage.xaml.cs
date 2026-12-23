@@ -6,10 +6,15 @@ namespace DoAn_IT008.Views.Pages
 {
 	public partial class MyTicketPage : Page
 	{
+		private readonly MyTicketsViewModel _viewModel;
 		public MyTicketPage(IDialogService dialogService)
 		{
 			InitializeComponent();
-			DataContext = new MyTicketsViewModel(dialogService);
+			_viewModel = new MyTicketsViewModel(dialogService);
+
+			DataContext = _viewModel;
+
+			Loaded += (_, _) => _viewModel.LoadData();
 		}
 	}
 }

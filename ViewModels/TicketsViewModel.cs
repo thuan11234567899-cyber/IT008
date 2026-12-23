@@ -67,50 +67,34 @@ namespace DoAn_IT008.ViewModels
 
 				if (!confirmed) return;
 
-				ticket.Status = "Đã Hủy";
-				ApplyFilter();
+				if(!BookingService.CancelBooking(ticket.BookingId, out string error))
+				{
+					_dialogService.ShowWarning(error, "Không thể hủy vé");
+					return;
+				}
+
+				_dialogService.ShowInfo("Đã hủy vé thành công!", "Thành công");
+				LoadData();
 			});
 
 			if (initialTickets != null)
+			{
 				_allTickets.AddRange(initialTickets);
+				ApplyFilter();
+			}
 			else
-				LoadSampleTickets();
+				LoadData();
+		}
+
+
+		public void LoadData()
+		{
+			long currentUserId = AuthService.CurrentUser?.UserId ?? 0;
+			_allTickets.Clear();
+			_allTickets.AddRange(BookingService.GetTicketsByUser(currentUserId));
 
 			ApplyFilter();
 		}
-
-		private void LoadSampleTickets()
-		{
-			_allTickets.Clear();
-			_allTickets.AddRange(new[]
-			{
-				new MyTicketItem
-				{
-					BookingId = 101,
-					EventName = "Live Concert: Giai Điệu Tuổi Trẻ UIT 2026",
-					TicketTypeName = "Vé VIP (Hàng đầu)",
-					Quantity = 2,
-					TotalAmount = 700000m,
-					PaymentMethod = "Ví điện tử MoMo",
-					StartTime = new DateTime(2026, 12, 25, 19, 0, 0),
-					Location = "Sân khấu ngoài trời - Đại học CNTT, TP. Thủ Đức",
-					Status = "Đã Thanh Toán"
-				},
-				new MyTicketItem
-				{
-					BookingId = 102,
-					EventName = "Triển lãm công nghệ",
-					TicketTypeName = "Vé Tiêu Chuẩn",
-					Quantity = 1,
-					TotalAmount = 150000m,
-					PaymentMethod = "Tiền mặt tại quầy",
-					StartTime = new DateTime(2026, 12, 28, 9, 0, 0),
-					Location = "Trung tâm Triển lãm",
-					Status = "Chờ Thanh Toán"
-				}
-			});
-		}
-
 		private void ApplyFilter()
 		{
 			string keyword = SearchKeyword.Trim().ToLowerInvariant();

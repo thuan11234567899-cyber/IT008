@@ -6,10 +6,14 @@ namespace DoAn_IT008.Views.Pages
 {
 	public partial class HomePage : Page
 	{
+		private readonly HomeViewModel _viewModel;
 		public HomePage(INavigationService navService)
 		{
 			InitializeComponent();
-			DataContext = new HomeViewModel(navService);
+			_viewModel = new HomeViewModel(navService);
+			DataContext = _viewModel;
+
+			Loaded += (_, _) => _viewModel.LoadData();
 		}
 	}
 }

@@ -19,19 +19,25 @@ namespace DoAn_IT008.ViewModels
 		public string Location => Event.Location;
 		public string TimeDisplay => $"{Event.StartTime:dd/MM/yyyy • HH:mm}";
 
-		public HomeEventCardItem(Event ev, string category, int remainingTickets, decimal minPrice)
+		public HomeEventCardItem(Event ev, string category, int remainingTickets, decimal minPrice, bool hasTickets)
 		{
 			Event = ev;
 			Category = category;
-			RemainingBadge = $"🔥 Còn {remainingTickets} vé";
-			PriceDisplay = minPrice <= 0 ? "Miễn phí" : $"{minPrice:N0} đ";
+			if (!hasTickets)
+				RemainingBadge = "Chưa mở bán";
+			else if (remainingTickets <= 0)
+				RemainingBadge = "Hết vé";
+			else
+				RemainingBadge = $"🔥 Còn {remainingTickets} vé";
+			PriceDisplay = !hasTickets ? "Liên hệ":
+				minPrice <= 0 ? "Miễn phí" : $"{minPrice:N0} đ";
 		}
 	}
 
 	public class HomeViewModel : BaseViewModel
 	{
 		private readonly INavigationService _navService;
-		private readonly List<HomeEventCardItem> _allCards;
+		private readonly List<HomeEventCardItem> _allCards = new();
 		private string _selectedCategory = "Tất cả";
 
 		public ObservableCollection<HomeEventCardItem> FilteredEvents { get; } = new();
@@ -56,40 +62,7 @@ namespace DoAn_IT008.ViewModels
 		public HomeViewModel(INavigationService navService)
 		{
 			_navService = navService;
-
-			_allCards = new List<HomeEventCardItem>
-			{
-				new(new Event
-				{
-					EventId = 201,
-					EventName = "Đêm nhạc mùa đông",
-					Location = "Nhà hát Hòa Bình",
-					StartTime = new DateTime(2026, 12, 20, 19, 30, 0),
-					EndTime = new DateTime(2026, 12, 20, 22, 30, 0),
-					Description = "Đêm nhạc Acoustic ấm áp cuối năm với nhiều nghệ sĩ khách mời."
-				}, "Âm nhạc", 200, 500000),
-
-				new(new Event
-				{
-					EventId = 202,
-					EventName = "Triển lãm công nghệ",
-					Location = "Trung tâm Triển lãm",
-					StartTime = new DateTime(2026, 12, 28, 9, 0, 0),
-					EndTime = new DateTime(2026, 12, 28, 17, 0, 0),
-					Description = "Trải nghiệm các sản phẩm AI, Robotics và phần mềm mới nhất."
-				}, "Triển lãm", 500, 150000),
-
-				new(new Event
-				{
-					EventId = 203,
-					EventName = "Hội thảo khởi nghiệp",
-					Location = "Đại học Quốc gia",
-					StartTime = new DateTime(2027, 1, 5, 14, 0, 0),
-					EndTime = new DateTime(2027, 1, 5, 17, 30, 0),
-					Description = "Chia sẻ kinh nghiệm gọi vốn và xây dựng sản phẩm công nghệ cho sinh viên."
-				}, "Hội thảo", 120, 0)
-			};
-
+			
 			ClearSearchCommand = new RelayCommand(_ => SearchKeyword = string.Empty);
 
 			FilterCategoryCommand = new RelayCommand(param =>
@@ -104,9 +77,36 @@ namespace DoAn_IT008.ViewModels
 					_navService.NavigateTo("EventDetail", card.Event);
 			});
 
+			LoadData();
+		}
+
+		public void LoadData()
+		{
+			_allCards.Clear();
+
+			foreach (var ev in EventService.GetAllEvents().Where(e => !e.IsEnded))
+			{
+				var tickets = EventService.GetTicketTypesByEvent(ev.EventId);
+				bool hasTickets = tickets.Any();
+				int remaining = tickets.Sum(t => t.RemainingQuantity);
+				decimal minPrice = hasTickets ? tickets.Min(t => t.Price) : 0;
+				string category = DetectCategory(ev.EventName);
+				_allCards.Add(new HomeEventCardItem(ev,category, remaining, minPrice, hasTickets));
+			}
 			ApplyFilter();
 		}
 
+		private static string DetectCategory(string eventName)
+		{
+			string lower = (eventName ?? string.Empty).ToLowerInvariant();
+			if (lower.Contains("nhạc") || lower.Contains("concert") || lower.Contains("acoustic"))
+				return "Âm nhạc";
+            if (lower.Contains("triển lãm"))
+                return "Triển lãm";
+            if (lower.Contains("hội thảo") || lower.Contains("workshop"))
+                return "Hội thảo";
+            return "Khác";
+        }
 		private void ApplyFilter()
 		{
 			string keyword = (SearchKeyword ?? string.Empty).Trim().ToLowerInvariant();

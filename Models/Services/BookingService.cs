@@ -70,7 +70,7 @@ namespace Models.Services
                 PaymentMethod = paymentMethod,
                 BookingDate = DateTime.Now,
                 TotalAmount = quantity * ticketType.Price,
-                Status = paymentMethod == "Tiền mặt tại quầy "? "Chờ thanh toán" : "Đã thanh toán"
+                Status = paymentMethod == "Tiền mặt tại quầy"? "Chờ Thanh Toán" : "Đã Thanh Toán"
             };
             _bookings.Add(createOrder);
             return true;
@@ -114,13 +114,13 @@ namespace Models.Services
                 return false;
             }
 
-            if (booking.Status == "Đã hủy")
+            if (booking.Status == "Đã Hủy")
             {
                 errorMessage = "Vé này đã được hủy";
                 return false;
             }
 
-            booking.Status = "Đã hủy";
+            booking.Status = "Đã Hủy";
             var ticketType = EventService.GetTicketTypesById(booking.TicketId);
             if (ticketType != null)
             {
